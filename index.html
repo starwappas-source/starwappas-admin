@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Wappas · Panel de Administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --berenjena: #8F3061;
+      --berenjena-dark: #6d2049;
+      --malva: #BFA8BA;
+      --blanco-rosado: #F4F0F3;
+      --rosa-empolvado: #EFDDE7;
+      --malva-medio: #C8B8C8;
+      --gris-oscuro: #4A3F46;
+      --rosa-claro: #F3CDE2;
+      --plata: #C0C0C0;
+      --verde: #4CAF50;
+      --naranja: #FF9800;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'DM Sans', sans-serif;
+      --sidebar-width: 260px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background: #F0ECF0;
+      color: var(--gris-oscuro);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN ADMIN ── */
+    #login-admin {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--berenjena) 0%, var(--berenjena-dark) 100%);
+    }
+    .login-box {
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 60px rgba(143,48,97,0.25);
+    }
+    .login-box .logo {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      color: var(--berenjena);
+      margin-bottom: 4px;
+    }
+    .login-box .logo-sub {
+      font-size: 0.78rem;
+      color: var(--malva);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .login-box h2 {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--gris-oscuro);
+      margin-bottom: 24px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--berenjena);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--gris-oscuro);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--berenjena); }
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--berenjena);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-login:hover { background: var(--berenjena-dark); }
+
+    /* ── LAYOUT PRINCIPAL ── */
+    #admin-panel { display: none; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--berenjena);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 32px 24px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-logo h1 {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: white;
+      margin-bottom: 2px;
+    }
+    .sidebar-logo p {
+      font-size: 0.7rem;
+      color: var(--rosa-claro);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .nav-section-title {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 0 12px;
+      margin: 16px 0 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.9rem;
+      font-weight: 400;
+      margin-bottom: 2px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      position: relative;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { background: rgba(255,255,255,0.15); color: white; font-weight: 500; }
+    .nav-item .nav-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      background: white;
+      color: var(--berenjena);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .sidebar-footer {
+      padding: 16px 12px 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+    }
+    .sidebar-user:hover { background: rgba(255,255,255,0.08); }
+    .user-avatar {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    .user-info { flex: 1; }
+    .user-name { font-size: 0.88rem; font-weight: 500; }
+    .user-role { font-size: 0.7rem; color: var(--rosa-claro); }
+
+    /* Main content */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      color: var(--gris-oscuro);
+    }
+    .page-subtitle { font-size: 0.85rem; color: var(--malva); margin-top: 2px; }
+
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(143,48,97,0.06);
+    }
+    .stat-card .stat-icon {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+    .stat-card .stat-num {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      color: var(--berenjena);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-card .stat-label {
+      font-size: 0.78rem;
+      color: var(--malva);
+    }
+
+    /* Content grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .content-grid.full { grid-template-columns: 1fr; }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(143,48,97,0.06);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--gris-oscuro);
+    }
+    .card-action {
+      font-size: 0.78rem;
+      color: var(--berenjena);
+      cursor: pointer;
+      font-weight: 500;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    /* Tabla clientas */
+    .clientas-table { width: 100%; border-collapse: collapse; }
+    .clientas-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--berenjena);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 12px 12px;
+      border-bottom: 1px solid var(--rosa-empolvado);
+    }
+    .clientas-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--rosa-empolvado);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    .clientas-table tr:last-child td { border-bottom: none; }
+    .clientas-table tr:hover td { background: var(--blanco-rosado); }
+
+    .clienta-avatar-sm {
+      width: 34px; height: 34px;
+      background: var(--rosa-empolvado);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      color: var(--berenjena);
+      flex-shrink: 0;
+    }
+    .clienta-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .clienta-nombre { font-weight: 500; color: var(--gris-oscuro); }
+    .clienta-tel { font-size: 0.75rem; color: var(--malva); }
+
+    .destino-tag {
+      background: var(--rosa-empolvado);
+      color: var(--berenjena);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-block;
+      margin: 2px;
+    }
+    .puntos-badge {
+      font-weight: 600;
+      color: var(--berenjena);
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-sm.primary { background: var(--berenjena); color: white; }
+    .btn-sm.primary:hover { background: var(--berenjena-dark); }
+    .btn-sm.outline { background: transparent; color: var(--berenjena); border: 1.5px solid var(--berenjena); }
+    .btn-sm.outline:hover { background: var(--rosa-empolvado); }
+    .btn-sm.ghost { background: var(--blanco-rosado); color: var(--gris-oscuro); }
+    .btn-actions { display: flex; gap: 6px; }
+
+    .btn-main {
+      padding: 12px 24px;
+      background: var(--berenjena);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-main:hover { background: var(--berenjena-dark); }
+
+    /* Cumpleaños */
+    .cumple-list { display: flex; flex-direction: column; gap: 10px; }
+    .cumple-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--blanco-rosado);
+      border-radius: 12px;
+    }
+    .cumple-fecha {
+      background: var(--berenjena);
+      color: white;
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      min-width: 44px;
+    }
+    .cumple-dia { font-size: 1.1rem; font-weight: 700; line-height: 1; }
+    .cumple-mes { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+    .cumple-info { flex: 1; }
+    .cumple-nombre { font-size: 0.88rem; font-weight: 500; }
+    .cumple-tel { font-size: 0.75rem; color: var(--malva); }
+
+    /* Mensajes recientes */
+    .mensaje-item {
+      padding: 14px;
+      background: var(--blanco-rosado);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .mensaje-item:hover { background: var(--rosa-empolvado); }
+    .mensaje-item.unread { border-left: 3px solid var(--berenjena); }
+    .mensaje-from { font-size: 0.78rem; font-weight: 600; color: var(--berenjena); margin-bottom: 3px; }
+    .mensaje-texto { font-size: 0.85rem; color: var(--gris-oscuro); line-height: 1.4; }
+    .mensaje-hora { font-size: 0.7rem; color: var(--malva); margin-top: 4px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74,63,70,0.5);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(143,48,97,0.2);
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .modal-title { font-family: var(--font-serif); font-size: 1.3rem; color: var(--gris-oscuro); }
+    .modal-close {
+      width: 32px; height: 32px;
+      background: var(--blanco-rosado);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--malva);
+    }
+    .modal-close:hover { background: var(--rosa-empolvado); }
+
+    .form-group-modal { margin-bottom: 16px; }
+    .form-group-modal label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--berenjena);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .form-group-modal input,
+    .form-group-modal select,
+    .form-group-modal textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--gris-oscuro);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group-modal input:focus,
+    .form-group-modal select:focus,
+    .form-group-modal textarea:focus { border-color: var(--berenjena); }
+    .form-group-modal textarea { resize: vertical; min-height: 100px; }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    /* Visita registrar */
+    .visita-tipo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .tipo-opt {
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tipo-opt.selected { border-color: var(--berenjena); background: var(--rosa-empolvado); }
+    .tipo-opt .tipo-icon { font-size: 1.3rem; margin-bottom: 4px; }
+    .tipo-opt .tipo-label { font-size: 0.8rem; font-weight: 500; color: var(--gris-oscuro); }
+    .tipo-opt.selected .tipo-label { color: var(--berenjena); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--blanco-rosado);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      color: var(--malva);
+      transition: all 0.15s;
+    }
+    .tab-btn.active { background: white; color: var(--berenjena); box-shadow: 0 1px 4px rgba(143,48,97,0.1); }
+
+    /* Búsqueda */
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .search-input {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--gris-oscuro);
+      outline: none;
+      background: white;
+    }
+    .search-input:focus { border-color: var(--berenjena); }
+
+    /* Chat admin */
+    .chat-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .chat-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: 1.5px solid transparent;
+    }
+    .chat-list-item:hover { background: var(--blanco-rosado); }
+    .chat-list-item.active { border-color: var(--berenjena); background: var(--rosa-empolvado); }
+    .chat-list-item.unread .chat-item-name { font-weight: 600; }
+    .chat-unread-dot {
+      width: 8px; height: 8px;
+      background: var(--berenjena);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .chat-item-info { flex: 1; min-width: 0; }
+    .chat-item-name { font-size: 0.88rem; color: var(--gris-oscuro); }
+    .chat-item-preview { font-size: 0.75rem; color: var(--malva); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-item-time { font-size: 0.7rem; color: var(--malva-medio); flex-shrink: 0; }
+
+    .admin-chat-area {
+      background: white;
+      border-radius: 16px;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--rosa-empolvado);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--blanco-rosado);
+    }
+    .admin-bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+    .admin-bubble.from-client {
+      background: white;
+      color: var(--gris-oscuro);
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+      box-shadow: 0 1px 4px rgba(143,48,97,0.08);
+    }
+    .admin-bubble.from-admin {
+      background: var(--berenjena);
+      color: white;
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+    .admin-bubble .btime { font-size: 0.68rem; opacity: 0.6; margin-top: 3px; text-align: right; }
+    .admin-chat-input {
+      padding: 12px 16px;
+      border-top: 1px solid var(--rosa-empolvado);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: white;
+    }
+    .admin-chat-input textarea {
+      flex: 1;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      resize: none;
+      outline: none;
+      max-height: 80px;
+    }
+    .admin-chat-input textarea:focus { border-color: var(--berenjena); }
+    .send-btn {
+      width: 40px; height: 40px;
+      background: var(--berenjena);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .send-btn:hover { background: var(--berenjena-dark); }
+    .send-btn svg { fill: white; }
+
+    /* Notificación masa */
+    .destinatario-opts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .dest-chip {
+      padding: 6px 14px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--gris-oscuro);
+    }
+    .dest-chip.selected { border-color: var(--berenjena); background: var(--rosa-empolvado); color: var(--berenjena); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--gris-oscuro);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #2d6a4f; }
+    .toast.error { background: #c0392b; }
+
+    /* Ficha clienta detalle */
+    .ficha-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .ficha-item { background: var(--blanco-rosado); border-radius: 10px; padding: 12px 14px; }
+    .ficha-label { font-size: 0.7rem; color: var(--berenjena); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; font-weight: 600; }
+    .ficha-value { font-size: 0.88rem; color: var(--gris-oscuro); font-weight: 500; }
+
+    /* Página activa */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Responsive básico */
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; }
+      .sidebar-logo, .nav-section-title, .nav-item span:not(.nav-icon), .user-info { display: none; }
+      .main-content { margin-left: 60px; padding: 20px; }
+    }
+
+    .empty-admin {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--malva);
+    }
+    .empty-admin .ei { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-admin p { font-size: 0.88rem; }
+
+    .visitas-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--rosa-empolvado);
+      color: var(--berenjena);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-admin">
+  <div class="login-box">
+    <div class="logo">Star Wappas</div>
+    <div class="logo-sub">Panel de administración</div>
+    <h2>Accede a tu panel</h2>
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" id="admin-user" placeholder="starwappas" value="starwappas">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginAdmin()">
+    </div>
+    <button class="btn-login" onclick="loginAdmin()">Entrar al panel</button>
+    <p style="font-size:0.75rem;color:var(--malva);text-align:center;margin-top:16px">
+      Star Wappas · El Vendrell · Tarragona
+    </p>
+  </div>
+</div>
+
+<!-- ── PANEL ── -->
+<div id="admin-panel">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Star Wappas</h1>
+      <p>Panel de gestión</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <button class="nav-item active" onclick="goToPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Resumen</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('clientas')" id="nav-clientas">
+        <span class="nav-icon">👥</span>
+        <span>Clientas</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('mensajes')" id="nav-mensajes">
+        <span class="nav-icon">💬</span>
+        <span>Mensajes</span>
+        <span class="nav-badge" id="badge-nav" style="display:none">!</span>
+      </button>
+
+      <div class="nav-section-title">Gestión</div>
+      <button class="nav-item" onclick="goToPage('visitas')" id="nav-visitas">
+        <span class="nav-icon">📋</span>
+        <span>Registrar visita</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('comunicados')" id="nav-comunicados">
+        <span class="nav-icon">📣</span>
+        <span>Comunicados</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('cumpleanos')" id="nav-cumpleanos">
+        <span class="nav-icon">🎂</span>
+        <span>Cumpleaños</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('embajadoras')" id="nav-embajadoras">
+        <span class="nav-icon">⭐</span>
+        <span>Embajadoras</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="cerrarSesionAdmin()">
+        <div class="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name">Antonia</div>
+          <div class="user-role">Administradora</div>
+        </div>
+        <span style="color:rgba(255,255,255,0.4);font-size:0.8rem">↪</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Buen día, Antonia 👋</div>
+          <div class="page-subtitle" id="fecha-hoy"></div>
+        </div>
+        <button class="btn-main" onclick="openModal('modal-visita')">
+          + Registrar visita
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-num" id="stat-clientas">0</div>
+          <div class="stat-label">Clientas registradas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-num" id="stat-visitas">0</div>
+          <div class="stat-label">Visitas registradas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-num" id="stat-mensajes">0</div>
+          <div class="stat-label">Mensajes sin leer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎂</div>
+          <div class="stat-num" id="stat-cumples">0</div>
+          <div class="stat-label">Cumpleaños este mes</div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Mensajes recientes</div>
+              <button class="card-action" onclick="goToPage('mensajes')">Ver todos</button>
+            </div>
+            <div id="dashboard-mensajes">
+              <div class="empty-admin"><div class="ei">💬</div><p>No hay mensajes aún.</p></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Cumpleaños próximos</div>
+              <button class="card-action" onclick="goToPage('cumpleanos')">Ver todos</button>
+            </div>
+            <div id="dashboard-cumples">
+              <div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños próximos.</p></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Últimas clientas</div>
+              <button class="card-action" onclick="goToPage('clientas')">Ver todas</button>
+            </div>
+            <div id="dashboard-clientas"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTAS -->
+    <div id="page-clientas" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Clientas</div>
+          <div class="page-subtitle" id="clientas-count-label">0 clientas registradas</div>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="Buscar por nombre o teléfono..." oninput="filtrarClientas(this.value)" id="search-clientas">
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="clientas-table">
+          <thead>
+            <tr>
+              <th>Clienta</th>
+              <th>Destinos</th>
+              <th>Puntos</th>
+              <th>Visitas</th>
+              <th>Registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="clientas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MENSAJES -->
+    <div id="page-mensajes" class="page">
+      <div class="page-header">
+        <div class="page-title">Mensajes</div>
+      </div>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;height:560px">
+        <div>
+          <div id="chat-list-admin" class="chat-list"></div>
+        </div>
+        <div class="admin-chat-area" id="admin-chat-area">
+          <div class="empty-admin" style="margin:auto">
+            <div class="ei">💬</div>
+            <p>Selecciona una clienta para ver su conversación.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTRAR VISITA -->
+    <div id="page-visitas" class="page">
+      <div class="page-header">
+        <div class="page-title">Registrar visita</div>
+      </div>
+      <div class="card" style="max-width:560px">
+        <div class="form-group-modal">
+          <label>Clienta</label>
+          <select id="visita-clienta" onchange="updatePuntosPreview()">
+            <option value="">Selecciona una clienta...</option>
+          </select>
+        </div>
+        <div class="form-group-modal">
+          <label>Tratamiento realizado</label>
+          <input type="text" id="visita-tratamiento" placeholder="Ej: Endospheres Therapy" oninput="updatePuntosPreview()">
+        </div>
+        <div class="form-group-modal">
+          <label>Fecha</label>
+          <input type="date" id="visita-fecha">
+        </div>
+        <div class="form-group-modal">
+          <label>Tipo de visita</label>
+          <div class="visita-tipo">
+            <div class="tipo-opt selected" onclick="selectTipo(this,'normal')" id="tipo-normal">
+              <div class="tipo-icon">💳</div>
+              <div class="tipo-label">Precio normal<br><small style="color:var(--malva)">Acumula puntos</small></div>
+            </div>
+            <div class="tipo-opt" onclick="selectTipo(this,'bono')" id="tipo-bono">
+              <div class="tipo-icon">🎫</div>
+              <div class="tipo-label">Bono<br><small style="color:var(--malva)">No acumula puntos</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group-modal" id="importe-group">
+          <label>Importe (€)</label>
+          <input type="number" id="visita-importe" placeholder="47" oninput="updatePuntosPreview()">
+        </div>
+        <div id="puntos-preview" style="background:var(--rosa-empolvado);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:none">
+          <span style="font-size:0.82rem;color:var(--berenjena)">
+            ✨ Se sumarán <strong id="puntos-a-sumar">0</strong> puntos a esta clienta.
+          </span>
+        </div>
+        <div class="form-group-modal">
+          <label>Notas (opcional)</label>
+          <textarea id="visita-notas" placeholder="Observaciones sobre la sesión..."></textarea>
+        </div>
+        <button class="btn-main" onclick="registrarVisita()" style="width:100%;justify-content:center">
+          Registrar visita
+        </button>
+      </div>
+    </div>
+
+    <!-- COMUNICADOS -->
+    <div id="page-comunicados" class="page">
+      <div class="page-header">
+        <div class="page-title">Enviar comunicado</div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="form-group-modal">
+          <label>Destinatarias</label>
+          <div class="destinatario-opts" id="dest-opts">
+            <div class="dest-chip selected" onclick="toggleDest(this,'todas')">⭐ Todas las clientas</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Facial')">⭐ Facial</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Corporal')">⭐ Corporal</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Depilación')">⭐ Depilación</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Masajes')">⭐ Masajes</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Otros tratamientos')">⭐ Otros tratamientos</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Destinos')">⭐ Destinos</div>
+          </div>
+        </div>
+        <div class="form-group-modal">
+          <label>Asunto / Título</label>
+          <input type="text" id="comun-titulo" placeholder="Ej: Novedad en Star Wappas">
+        </div>
+        <div class="form-group-modal">
+          <label>Mensaje</label>
+          <textarea id="comun-mensaje" placeholder="Escribe aquí tu mensaje para las clientas..." style="min-height:140px"></textarea>
+        </div>
+        <div id="comun-preview" style="background:var(--blanco-rosado);border-radius:12px;padding:16px;margin-bottom:16px;display:none">
+          <div style="font-size:0.75rem;color:var(--berenjena);font-weight:600;margin-bottom:6px">VISTA PREVIA — así lo verán tus clientas:</div>
+          <div style="background:var(--rosa-empolvado);border-radius:10px;padding:12px;font-size:0.85rem;line-height:1.5;color:var(--gris-oscuro)" id="comun-preview-text"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-main" style="background:var(--blanco-rosado);color:var(--berenjena);border:1.5px solid var(--berenjena)" onclick="previewComunicado()">
+            👁 Vista previa
+          </button>
+          <button class="btn-main" onclick="enviarComunicado()" style="flex:1;justify-content:center">
+            📣 Enviar comunicado
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUMPLEAÑOS -->
+    <div id="page-cumpleanos" class="page">
+      <div class="page-header">
+        <div class="page-title">Cumpleaños</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filtrarCumples('mes',this)">Este mes</button>
+        <button class="tab-btn" onclick="filtrarCumples('proximo',this)">Próximo mes</button>
+        <button class="tab-btn" onclick="filtrarCumples('todos',this)">Todos</button>
+      </div>
+      <div class="cumple-list" id="cumple-list">
+        <div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños en este período.</p></div>
+      </div>
+    </div>
+
+    <!-- EMBAJADORAS -->
+    <div id="page-embajadoras" class="page">
+      <div class="page-header">
+        <div class="page-title">Embajadoras</div>
+        <button class="btn-main" onclick="openModal('modal-embajadora')">+ Añadir embajadora</button>
+      </div>
+      <div class="card">
+        <div id="embajadoras-list">
+          <div class="empty-admin"><div class="ei">⭐</div><p>Aún no tienes embajadoras registradas.<br>Añade las clientas que te traen clientas nuevas.</p></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MODALES ── -->
+
+<!-- Modal visita -->
+<div class="modal-overlay" id="modal-visita">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Registrar visita</div>
+      <button class="modal-close" onclick="closeModal('modal-visita')">✕</button>
+    </div>
+    <div class="form-group-modal">
+      <label>Clienta</label>
+      <select id="modal-visita-clienta" onchange="modalUpdatePuntos()">
+        <option value="">Selecciona una clienta...</option>
+      </select>
+    </div>
+    <div class="form-group-modal">
+      <label>Tratamiento</label>
+      <input type="text" id="modal-visita-tratamiento" placeholder="Ej: Endospheres Therapy" oninput="modalUpdatePuntos()">
+    </div>
+    <div class="form-group-modal">
+      <label>Tipo de visita</label>
+      <div class="visita-tipo">
+        <div class="tipo-opt selected" onclick="selectTipoModal(this,'normal')" id="modal-tipo-normal">
+          <div class="tipo-icon">💳</div>
+          <div class="tipo-label">Normal — acumula puntos</div>
+        </div>
+        <div class="tipo-opt" onclick="selectTipoModal(this,'bono')" id="modal-tipo-bono">
+          <div class="tipo-icon">🎫</div>
+          <div class="tipo-label">Bono — sin puntos</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group-modal" id="modal-importe-g">
+      <label>Importe (€)</label>
+      <input type="number" id="modal-visita-importe" placeholder="47" oninput="modalUpdatePuntos()">
+    </div>
+    <div id="modal-puntos-preview" style="background:var(--rosa-empolvado);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none;font-size:0.82rem;color:var(--berenjena)">
+      ✨ Se sumarán <strong id="modal-puntos-num">0</strong> puntos.
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-visita')">Cancelar</button>
+      <button class="btn-sm primary" onclick="registrarVisitaModal()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ficha clienta -->
+<div class="modal-overlay" id="modal-ficha">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="ficha-title">Ficha clienta</div>
+      <button class="modal-close" onclick="closeModal('modal-ficha')">✕</button>
+    </div>
+    <div id="ficha-content"></div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-ficha')">Cerrar</button>
+      <button class="btn-sm primary" onclick="abrirMensajeDesdeModal()">Enviar mensaje</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal mensaje individual -->
+<div class="modal-overlay" id="modal-mensaje">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Mensaje a clienta</div>
+      <button class="modal-close" onclick="closeModal('modal-mensaje')">✕</button>
+    </div>
+    <div class="form-group-modal">
+      <label>Para</label>
+      <select id="msg-destinataria">
+        <option value="">Selecciona clienta...</option>
+      </select>
+    </div>
+    <div class="form-group-modal">
+      <label>Mensaje</label>
+      <textarea id="msg-texto" placeholder="Escribe tu mensaje..." style="min-height:120px"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-mensaje')">Cancelar</button>
+      <button class="btn-sm primary" onclick="enviarMensajeIndividual()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal embajadora -->
+<div class="modal-overlay" id="modal-embajadora">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Añadir embajadora</div>
+      <button class="modal-close" onclick="closeModal('modal-embajadora')">✕</button>
+    </div>
+    <div class="form-group-modal">
+      <label>Clienta embajadora</label>
+      <select id="emb-clienta">
+        <option value="">Selecciona clienta...</option>
+      </select>
+    </div>
+    <div class="form-group-modal">
+      <label>Clienta que ha traído</label>
+      <input type="text" id="emb-nueva" placeholder="Nombre de la clienta nueva">
+    </div>
+    <div class="form-group-modal">
+      <label>Regalo / Detalle</label>
+      <input type="text" id="emb-regalo" placeholder="Ej: Descuento 10€ en próxima visita">
+    </div>
+    <div class="form-group-modal">
+      <label>Notas</label>
+      <textarea id="emb-notas" placeholder="Notas adicionales..." style="min-height:80px"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-embajadora')">Cancelar</button>
+      <button class="btn-sm primary" onclick="guardarEmbajadora()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-admin"></div>
+
+<script>
+// ── DATOS ──
+let adminLogged = localStorage.getItem('sw_admin_logged') === 'true';
+let clientas = JSON.parse(localStorage.getItem('sw_admin_clientas') || '[]');
+let visitasAdmin = JSON.parse(localStorage.getItem('sw_admin_visitas') || '[]');
+let comunicados = JSON.parse(localStorage.getItem('sw_admin_comunicados') || '[]');
+let embajadoras = JSON.parse(localStorage.getItem('sw_admin_embajadoras') || '[]');
+let chats = JSON.parse(localStorage.getItem('sw_admin_chats') || '{}');
+let tipoVisita = 'normal';
+let tipoVisitaModal = 'normal';
+let clientaSeleccionadaChat = null;
+let fichaClientaIdx = null;
+let selectedDest = ['todas'];
+
+// Datos demo para mostrar funcionalidad
+function initDemoData() {
+  if (clientas.length === 0) {
+    clientas = [
+      { nombre:'María García', tel:'666111222', email:'maria@email.com', fecha:'1985-03-15', poblacion:'El Vendrell', destinos:['Tiempo suspendido','Pausa'], puntos:87, visitas:3, registro:'2026-04-01' },
+      { nombre:'Laura Martínez', tel:'677222333', email:'laura@email.com', fecha:'1990-07-22', poblacion:'Tarragona', destinos:['Lista para brillar'], puntos:42, visitas:2, registro:'2026-04-10' },
+      { nombre:'Carmen López', tel:'688333444', email:'carmen@email.com', fecha:'1978-11-08', poblacion:'El Vendrell', destinos:['El gran día'], puntos:125, visitas:5, registro:'2026-03-20' },
+      { nombre:'Ana Rodríguez', tel:'699444555', email:'ana@email.com', fecha:'1995-05-30', poblacion:'Calafell', destinos:['Piel nueva','Tu mejor versión'], puntos:15, visitas:1, registro:'2026-04-28' },
+    ];
+    localStorage.setItem('sw_admin_clientas', JSON.stringify(clientas));
+  }
+  if (Object.keys(chats).length === 0) {
+    chats = {
+      '666111222': [
+        { de:'cliente', texto:'Hola! Me gustaría reservar para la próxima semana', hora:'10:30', fecha:'Hoy' },
+      ],
+      '677222333': [
+        { de:'cliente', texto:'Buenos días, ¿cuándo tenéis disponibilidad para depilación láser?', hora:'09:15', fecha:'Hoy' },
+      ]
+    };
+    localStorage.setItem('sw_admin_chats', JSON.stringify(chats));
+  }
+}
+
+// ── LOGIN ──
+if (adminLogged) { showPanel(); } 
+else { document.getElementById('login-admin').style.display = 'flex'; }
+
+function loginAdmin() {
+  const user = document.getElementById('admin-user').value;
+  const pass = document.getElementById('admin-pass').value;
+  if (user === 'starwappas' && pass === 'starwappas2026') {
+    localStorage.setItem('sw_admin_logged', 'true');
+    adminLogged = true;
+    showPanel();
+  } else {
+    showToastAdmin('Usuario o contraseña incorrectos', 'error');
+  }
+}
+
+function showPanel() {
+  document.getElementById('login-admin').style.display = 'none';
+  document.getElementById('admin-panel').style.display = 'block';
+  initDemoData();
+  renderAll();
+}
+
+function cerrarSesionAdmin() {
+  if (confirm('¿Cerrar sesión?')) {
+    localStorage.removeItem('sw_admin_logged');
+    location.reload();
+  }
+}
+
+// ── NAVEGACIÓN ──
+function goToPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+
+  if (page === 'clientas') renderClientasPage();
+  if (page === 'mensajes') renderMensajesPage();
+  if (page === 'cumpleanos') renderCumpleanos('mes');
+  if (page === 'embajadoras') renderEmbajadoras();
+  if (page === 'visitas') populateSelects();
+}
+
+// ── RENDER GENERAL ──
+function renderAll() {
+  // Fecha
+  const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const hoy = new Date();
+  document.getElementById('fecha-hoy').textContent =
+    `${dias[hoy.getDay()]}, ${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+
+  renderStats();
+  renderDashboardMensajes();
+  renderDashboardCumples();
+  renderDashboardClientas();
+  populateSelects();
+  checkBadgeNav();
+}
+
+function renderStats() {
+  document.getElementById('stat-clientas').textContent = clientas.length;
+  document.getElementById('stat-visitas').textContent = visitasAdmin.length;
+  const msgsNoLeidos = Object.values(chats).flat().filter(m => m.de === 'cliente' && !m.leido).length;
+  document.getElementById('stat-mensajes').textContent = msgsNoLeidos;
+  const hoy = new Date();
+  const cumplesMes = clientas.filter(c => {
+    if (!c.fecha) return false;
+    const f = new Date(c.fecha);
+    return f.getMonth() === hoy.getMonth();
+  }).length;
+  document.getElementById('stat-cumples').textContent = cumplesMes;
+}
+
+function renderDashboardMensajes() {
+  const container = document.getElementById('dashboard-mensajes');
+  const msgs = [];
+  Object.entries(chats).forEach(([tel, conv]) => {
+    const clienta = clientas.find(c => c.tel === tel);
+    const ultimo = conv[conv.length - 1];
+    if (ultimo && ultimo.de === 'cliente') {
+      msgs.push({ nombre: clienta ? clienta.nombre : tel, texto: ultimo.texto, hora: ultimo.hora, leido: !!ultimo.leido, tel });
+    }
+  });
+  if (msgs.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">💬</div><p>No hay mensajes aún.</p></div>';
+    return;
+  }
+  container.innerHTML = msgs.slice(0,3).map(m => `
+    <div class="mensaje-item ${m.leido ? '' : 'unread'}" onclick="goToPage('mensajes')">
+      <div class="mensaje-from">${m.nombre}</div>
+      <div class="mensaje-texto">${m.texto}</div>
+      <div class="mensaje-hora">${m.hora}</div>
+    </div>`).join('');
+}
+
+function renderDashboardCumples() {
+  const hoy = new Date();
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const proximos = clientas
+    .filter(c => c.fecha)
+    .map(c => ({ ...c, d: new Date(c.fecha) }))
+    .filter(c => c.d.getMonth() === hoy.getMonth() || c.d.getMonth() === (hoy.getMonth()+1)%12)
+    .sort((a,b) => a.d.getDate() - b.d.getDate())
+    .slice(0,3);
+
+  const container = document.getElementById('dashboard-cumples');
+  if (proximos.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños próximos.</p></div>';
+    return;
+  }
+  container.innerHTML = `<div class="cumple-list">${proximos.map(c => `
+    <div class="cumple-item">
+      <div class="cumple-fecha">
+        <div class="cumple-dia">${c.d.getDate()}</div>
+        <div class="cumple-mes">${meses[c.d.getMonth()]}</div>
+      </div>
+      <div class="cumple-info">
+        <div class="cumple-nombre">${c.nombre}</div>
+        <div class="cumple-tel">${c.tel}</div>
+      </div>
+      <button class="btn-sm outline" onclick="felicitarCumple('${c.nombre}','${c.tel}')">🎉 Felicitar</button>
+    </div>`).join('')}</div>`;
+}
+
+function renderDashboardClientas() {
+  const container = document.getElementById('dashboard-clientas');
+  const ultimas = [...clientas].slice(-3).reverse();
+  if (ultimas.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">👥</div><p>No hay clientas aún.</p></div>';
+    return;
+  }
+  container.innerHTML = ultimas.map(c => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rosa-empolvado)">
+      <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+      <div style="flex:1">
+        <div style="font-size:0.88rem;font-weight:500">${c.nombre}</div>
+        <div style="font-size:0.75rem;color:var(--malva)">${c.tel}</div>
+      </div>
+      <div class="puntos-badge">${c.puntos} pts</div>
+    </div>`).join('');
+}
+
+// ── CLIENTAS ──
+function renderClientasPage() {
+  document.getElementById('clientas-count-label').textContent = `${clientas.length} clientas registradas`;
+  renderTablaClientas(clientas);
+}
+
+function renderTablaClientas(lista) {
+  const tbody = document.getElementById('clientas-tbody');
+  if (lista.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--malva)">No hay clientas registradas aún.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = lista.map((c,i) => {
+    const idx = clientas.indexOf(c);
+    return `<tr>
+      <td>
+        <div class="clienta-name-cell">
+          <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+          <div>
+            <div class="clienta-nombre">${c.nombre}</div>
+            <div class="clienta-tel">${c.tel}</div>
+          </div>
+        </div>
+      </td>
+      <td>${(c.destinos||[]).map(d=>`<span class="destino-tag">${d}</span>`).join('')}</td>
+      <td><span class="puntos-badge">${c.puntos || 0} pts</span></td>
+      <td><span class="visitas-count">📋 ${c.visitas || 0}</span></td>
+      <td style="color:var(--malva);font-size:0.82rem">${c.registro || '—'}</td>
+      <td>
+        <div class="btn-actions">
+          <button class="btn-sm outline" onclick="verFicha(${idx})">Ver</button>
+          <button class="btn-sm ghost" onclick="prepararMensaje(${idx})">Msg</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filtrarClientas(query) {
+  const q = query.toLowerCase();
+  const filtradas = clientas.filter(c =>
+    c.nombre.toLowerCase().includes(q) || c.tel.includes(q)
+  );
+  renderTablaClientas(filtradas);
+}
+
+function verFicha(idx) {
+  fichaClientaIdx = idx;
+  const c = clientas[idx];
+  document.getElementById('ficha-title').textContent = c.nombre;
+  const meses = ['enero','feb','marzo','abril','mayo','junio','julio','agosto','sep','oct','nov','dic'];
+  const cumple = c.fecha ? (() => { const d = new Date(c.fecha); return `${d.getDate()} de ${meses[d.getMonth()]}`; })() : '—';
+  document.getElementById('ficha-content').innerHTML = `
+    <div class="ficha-grid">
+      <div class="ficha-item"><div class="ficha-label">Teléfono</div><div class="ficha-value">${c.tel}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Email</div><div class="ficha-value">${c.email||'—'}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Población</div><div class="ficha-value">${c.poblacion||'—'}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Cumpleaños</div><div class="ficha-value">${cumple}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Puntos</div><div class="ficha-value" style="color:var(--berenjena);font-size:1.1rem">${c.puntos||0} pts</div></div>
+      <div class="ficha-item"><div class="ficha-label">Visitas</div><div class="ficha-value">${c.visitas||0}</div></div>
+    </div>
+    <div class="ficha-item" style="margin-bottom:12px">
+      <div class="ficha-label">Destinos</div>
+      <div style="margin-top:6px">${(c.destinos||[]).map(d=>`<span class="destino-tag">✨ ${d}</span>`).join('')}</div>
+    </div>
+    <div style="background:var(--blanco-rosado);border-radius:10px;padding:12px;margin-top:8px">
+      <div style="font-size:0.75rem;color:var(--berenjena);font-weight:600;margin-bottom:6px">BARRA DE PUNTOS</div>
+      <div style="height:6px;background:var(--rosa-empolvado);border-radius:3px;overflow:hidden">
+        <div style="height:100%;background:var(--berenjena);border-radius:3px;width:${Math.min(((c.puntos||0)/150)*100,100)}%"></div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--malva);margin-top:4px">
+        ${c.puntos||0} / 150 puntos para primer canje (7€ de descuento)
+      </div>
+    </div>`;
+  openModal('modal-ficha');
+}
+
+function abrirMensajeDesdeModal() {
+  closeModal('modal-ficha');
+  if (fichaClientaIdx !== null) prepararMensaje(fichaClientaIdx);
+}
+
+function prepararMensaje(idx) {
+  const c = clientas[idx];
+  document.getElementById('msg-destinataria').value = c.tel;
+  openModal('modal-mensaje');
+}
+
+// ── MENSAJES ──
+function renderMensajesPage() {
+  const lista = document.getElementById('chat-list-admin');
+  if (clientas.length === 0) {
+    lista.innerHTML = '<div class="empty-admin"><div class="ei">💬</div><p>No hay clientas aún.</p></div>';
+    return;
+  }
+  lista.innerHTML = clientas.map(c => {
+    const conv = chats[c.tel] || [];
+    const ultimo = conv[conv.length-1];
+    const tieneNoLeido = conv.some(m => m.de === 'cliente' && !m.leido);
+    return `<div class="chat-list-item ${tieneNoLeido ? 'unread' : ''} ${clientaSeleccionadaChat === c.tel ? 'active' : ''}"
+      onclick="abrirChat('${c.tel}')">
+      <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+      <div class="chat-item-info">
+        <div class="chat-item-name">${c.nombre}</div>
+        <div class="chat-item-preview">${ultimo ? ultimo.texto : 'Sin mensajes'}</div>
+      </div>
+      ${tieneNoLeido ? '<div class="chat-unread-dot"></div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function abrirChat(tel) {
+  clientaSeleccionadaChat = tel;
+  const c = clientas.find(cl => cl.tel === tel);
+  // Marcar como leídos
+  if (chats[tel]) {
+    chats[tel] = chats[tel].map(m => ({ ...m, leido: true }));
+    localStorage.setItem('sw_admin_chats', JSON.stringify(chats));
+  }
+  renderMensajesPage();
+  checkBadgeNav();
+
+  const conv = chats[tel] || [];
+  document.getElementById('admin-chat-area').innerHTML = `
+    <div class="admin-chat-header">
+      <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+      <div>
+        <div style="font-weight:500">${c.nombre}</div>
+        <div style="font-size:0.75rem;color:var(--malva)">${tel}</div>
+      </div>
+    </div>
+    <div class="admin-chat-messages" id="admin-msgs">
+      ${conv.map(m => `
+        <div class="admin-bubble ${m.de === 'cliente' ? 'from-client' : 'from-admin'}">
+          ${m.texto}
+          <div class="btime">${m.hora}</div>
+        </div>`).join('')}
+    </div>
+    <div class="admin-chat-input">
+      <textarea id="admin-chat-texto" placeholder="Escribe tu respuesta..." rows="1" 
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviarDesdeChat()}"></textarea>
+      <button class="send-btn" onclick="enviarDesdeChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>`;
+
+  const msgs = document.getElementById('admin-msgs');
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+}
+
+function enviarDesdeChat() {
+  const texto = document.getElementById('admin-chat-texto')?.value.trim();
+  if (!texto || !clientaSeleccionadaChat) return;
+  const hora = new Date().toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+  if (!chats[clientaSeleccionadaChat]) chats[clientaSeleccionadaChat] = [];
+  chats[clientaSeleccionadaChat].push({ de:'admin', texto, hora, leido: true });
+  localStorage.setItem('sw_admin_chats', JSON.stringify(chats));
+  abrirChat(clientaSeleccionadaChat);
+  showToastAdmin('Mensaje enviado ✓', 'success');
+}
+
+function enviarMensajeIndividual() {
+  const tel = document.getElementById('msg-destinataria').value;
+  const texto = document.getElementById('msg-texto').value.trim();
+  if (!tel || !texto) { showToastAdmin('Completa todos los campos'); return; }
+  const hora = new Date().toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+  if (!chats[tel]) chats[tel] = [];
+  chats[tel].push({ de:'admin', texto, hora, leido: true });
+  localStorage.setItem('sw_admin_chats', JSON.stringify(chats));
+  document.getElementById('msg-texto').value = '';
+  closeModal('modal-mensaje');
+  showToastAdmin('Mensaje enviado ✓', 'success');
+  renderAll();
+}
+
+// ── VISITAS ──
+let tipoV = 'normal', tipoVM = 'normal';
+
+function selectTipo(el, tipo) {
+  document.querySelectorAll('#page-visitas .tipo-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  tipoV = tipo;
+  document.getElementById('importe-group').style.display = tipo === 'normal' ? 'block' : 'none';
+  updatePuntosPreview();
+}
+
+function selectTipoModal(el, tipo) {
+  document.querySelectorAll('#modal-visita .tipo-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  tipoVM = tipo;
+  document.getElementById('modal-importe-g').style.display = tipo === 'normal' ? 'block' : 'none';
+  modalUpdatePuntos();
+}
+
+function updatePuntosPreview() {
+  const importe = parseFloat(document.getElementById('visita-importe')?.value) || 0;
+  const preview = document.getElementById('puntos-preview');
+  if (tipoV === 'normal' && importe > 0) {
+    document.getElementById('puntos-a-sumar').textContent = Math.floor(importe);
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+function modalUpdatePuntos() {
+  const importe = parseFloat(document.getElementById('modal-visita-importe')?.value) || 0;
+  const preview = document.getElementById('modal-puntos-preview');
+  if (tipoVM === 'normal' && importe > 0) {
+    document.getElementById('modal-puntos-num').textContent = Math.floor(importe);
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+function registrarVisita() {
+  const clientaTel = document.getElementById('visita-clienta').value;
+  const tratamiento = document.getElementById('visita-tratamiento').value.trim();
+  const fecha = document.getElementById('visita-fecha').value;
+  const importe = parseFloat(document.getElementById('visita-importe')?.value) || 0;
+  const notas = document.getElementById('visita-notas').value;
+
+  if (!clientaTel || !tratamiento) { showToastAdmin('Completa los campos obligatorios'); return; }
+
+  const idx = clientas.findIndex(c => c.tel === clientaTel);
+  if (idx === -1) return;
+
+  const puntos = tipoV === 'normal' ? Math.floor(importe) : 0;
+  clientas[idx].puntos = (clientas[idx].puntos || 0) + puntos;
+  clientas[idx].visitas = (clientas[idx].visitas || 0) + 1;
+
+  visitasAdmin.push({ clientaTel, tratamiento, fecha: fecha || new Date().toLocaleDateString('es-ES'), tipo: tipoV, importe, puntos, notas });
+  localStorage.setItem('sw_admin_clientas', JSON.stringify(clientas));
+  localStorage.setItem('sw_admin_visitas', JSON.stringify(visitasAdmin));
+
+  // Limpiar
+  document.getElementById('visita-clienta').value = '';
+  document.getElementById('visita-tratamiento').value = '';
+  document.getElementById('visita-importe').value = '';
+  document.getElementById('visita-notas').value = '';
+  document.getElementById('puntos-preview').style.display = 'none';
+
+  showToastAdmin(`Visita registrada${puntos > 0 ? ` · +${puntos} puntos` : ''}`, 'success');
+  renderAll();
+}
+
+function registrarVisitaModal() {
+  const clientaTel = document.getElementById('modal-visita-clienta').value;
+  const tratamiento = document.getElementById('modal-visita-tratamiento').value.trim();
+  const importe = parseFloat(document.getElementById('modal-visita-importe')?.value) || 0;
+
+  if (!clientaTel || !tratamiento) { showToastAdmin('Completa los campos'); return; }
+
+  const idx = clientas.findIndex(c => c.tel === clientaTel);
+  if (idx === -1) return;
+
+  const puntos = tipoVM === 'normal' ? Math.floor(importe) : 0;
+  clientas[idx].puntos = (clientas[idx].puntos || 0) + puntos;
+  clientas[idx].visitas = (clientas[idx].visitas || 0) + 1;
+
+  visitasAdmin.push({ clientaTel, tratamiento, fecha: new Date().toLocaleDateString('es-ES'), tipo: tipoVM, importe, puntos });
+  localStorage.setItem('sw_admin_clientas', JSON.stringify(clientas));
+  localStorage.setItem('sw_admin_visitas', JSON.stringify(visitasAdmin));
+
+  closeModal('modal-visita');
+  showToastAdmin(`Visita registrada${puntos > 0 ? ` · +${puntos} puntos` : ''}`, 'success');
+  renderAll();
+}
+
+// ── COMUNICADOS ──
+function toggleDest(el, dest) {
+  if (dest === 'todas') {
+    document.querySelectorAll('.dest-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDest = ['todas'];
+  } else {
+    document.querySelector('.dest-chip').classList.remove('selected');
+    el.classList.toggle('selected');
+    selectedDest = [...document.querySelectorAll('.dest-chip.selected')].map(c => c.textContent.trim().replace(/^[^\w]+/,''));
+    if (selectedDest.length === 0) {
+      document.querySelector('.dest-chip').classList.add('selected');
+      selectedDest = ['todas'];
+    }
+  }
+}
+
+function previewComunicado() {
+  const titulo = document.getElementById('comun-titulo').value;
+  const mensaje = document.getElementById('comun-mensaje').value;
+  if (!titulo || !mensaje) { showToastAdmin('Completa el título y el mensaje'); return; }
+  document.getElementById('comun-preview-text').textContent = `📣 ${titulo}\n\n${mensaje}\n\n— Star Wappas`;
+  document.getElementById('comun-preview').style.display = 'block';
+}
+
+function enviarComunicado() {
+  const titulo = document.getElementById('comun-titulo').value.trim();
+  const mensaje = document.getElementById('comun-mensaje').value.trim();
+  if (!titulo || !mensaje) { showToastAdmin('Completa todos los campos'); return; }
+
+  const dest = selectedDest.includes('todas') ? clientas.length : clientas.filter(c =>
+    c.destinos && c.destinos.some(d => selectedDest.includes(d))
+  ).length;
+
+  comunicados.push({ titulo, mensaje, fecha: new Date().toLocaleDateString('es-ES'), dest });
+  localStorage.setItem('sw_admin_comunicados', JSON.stringify(comunicados));
+
+  document.getElementById('comun-titulo').value = '';
+  document.getElementById('comun-mensaje').value = '';
+  document.getElementById('comun-preview').style.display = 'none';
+
+  showToastAdmin(`Comunicado enviado a ${dest} clientas ✓`, 'success');
+}
+
+// ── CUMPLEAÑOS ──
+function filtrarCumples(periodo, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCumpleanos(periodo);
+}
+
+function renderCumpleanos(periodo) {
+  const hoy = new Date();
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  let lista = clientas.filter(c => c.fecha).map(c => ({ ...c, d: new Date(c.fecha) }));
+
+  if (periodo === 'mes') lista = lista.filter(c => c.d.getMonth() === hoy.getMonth());
+  else if (periodo === 'proximo') lista = lista.filter(c => c.d.getMonth() === (hoy.getMonth()+1)%12);
+  lista.sort((a,b) => a.d.getDate() - b.d.getDate());
+
+  const container = document.getElementById('cumple-list');
+  if (lista.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños en este período.</p></div>';
+    return;
+  }
+  container.innerHTML = lista.map(c => `
+    <div class="cumple-item">
+      <div class="cumple-fecha">
+        <div class="cumple-dia">${c.d.getDate()}</div>
+        <div class="cumple-mes">${meses[c.d.getMonth()]}</div>
+      </div>
+      <div class="cumple-info">
+        <div class="cumple-nombre">${c.nombre}</div>
+        <div class="cumple-tel">${c.tel} · ${c.poblacion||'—'}</div>
+      </div>
+      <button class="btn-sm outline" onclick="felicitarCumple('${c.nombre}','${c.tel}')">🎉 Felicitar</button>
+    </div>`).join('');
+}
+
+function felicitarCumple(nombre, tel) {
+  const texto = `¡Feliz cumpleaños ${nombre.split(' ')[0]}! 🎂 En Star Wappas te deseamos un día maravilloso. ¡Un abrazo enorme! 💜`;
+  document.getElementById('msg-destinataria').value = tel;
+  document.getElementById('msg-texto').value = texto;
+  openModal('modal-mensaje');
+}
+
+// ── EMBAJADORAS ──
+function renderEmbajadoras() {
+  const container = document.getElementById('embajadoras-list');
+  if (embajadoras.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">⭐</div><p>Aún no tienes embajadoras registradas.</p></div>';
+    return;
+  }
+  container.innerHTML = embajadoras.map((e,i) => `
+    <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--blanco-rosado);border-radius:12px;margin-bottom:10px">
+      <div class="clienta-avatar-sm">⭐</div>
+      <div style="flex:1">
+        <div style="font-weight:500">${e.embajadora}</div>
+        <div style="font-size:0.78rem;color:var(--malva)">Ha traído a: ${e.nueva}</div>
+        ${e.regalo ? `<div style="font-size:0.75rem;color:var(--berenjena);margin-top:2px">🎁 ${e.regalo}</div>` : ''}
+      </div>
+      <div style="font-size:0.75rem;color:var(--malva-medio)">${e.fecha}</div>
+    </div>`).join('');
+}
+
+function guardarEmbajadora() {
+  const idx = document.getElementById('emb-clienta').value;
+  const nueva = document.getElementById('emb-nueva').value.trim();
+  const regalo = document.getElementById('emb-regalo').value.trim();
+  const notas = document.getElementById('emb-notas').value.trim();
+  if (!idx || !nueva) { showToastAdmin('Completa los campos obligatorios'); return; }
+  const c = clientas[parseInt(idx)];
+  embajadoras.push({ embajadora: c.nombre, tel: c.tel, nueva, regalo, notas, fecha: new Date().toLocaleDateString('es-ES') });
+  localStorage.setItem('sw_admin_embajadoras', JSON.stringify(embajadoras));
+  closeModal('modal-embajadora');
+  renderEmbajadoras();
+  showToastAdmin('Embajadora registrada ✓', 'success');
+}
+
+// ── SELECTS ──
+function populateSelects() {
+  const selects = ['visita-clienta', 'modal-visita-clienta', 'msg-destinataria', 'emb-clienta'];
+  selects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val = el.value;
+    el.innerHTML = `<option value="">Selecciona una clienta...</option>`;
+    clientas.forEach((c,i) => {
+      const opt = document.createElement('option');
+      opt.value = id === 'emb-clienta' ? i : c.tel;
+      opt.textContent = c.nombre;
+      el.appendChild(opt);
+    });
+    el.value = val;
+  });
+}
+
+// ── MODALES ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+// ── BADGES ──
+function checkBadgeNav() {
+  const noLeidos = Object.values(chats).flat().filter(m => m.de === 'cliente' && !m.leido).length;
+  const badge = document.getElementById('badge-nav');
+  badge.style.display = noLeidos > 0 ? 'inline-block' : 'none';
+}
+
+// ── TOAST ──
+function showToastAdmin(msg, tipo='') {
+  const t = document.getElementById('toast-admin');
+  t.textContent = msg;
+  t.className = `toast ${tipo}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
