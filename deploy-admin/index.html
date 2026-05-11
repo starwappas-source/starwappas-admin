@@ -1,0 +1,1873 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Wappas · Panel de Administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --berenjena: #8F3061;
+      --berenjena-dark: #6d2049;
+      --malva: #BFA8BA;
+      --blanco-rosado: #F4F0F3;
+      --rosa-empolvado: #EFDDE7;
+      --malva-medio: #C8B8C8;
+      --gris-oscuro: #4A3F46;
+      --rosa-claro: #F3CDE2;
+      --plata: #C0C0C0;
+      --verde: #4CAF50;
+      --naranja: #FF9800;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'DM Sans', sans-serif;
+      --sidebar-width: 260px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background: #F0ECF0;
+      color: var(--gris-oscuro);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN ADMIN ── */
+    #login-admin {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--berenjena) 0%, var(--berenjena-dark) 100%);
+    }
+    .login-box {
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 60px rgba(143,48,97,0.25);
+    }
+    .login-box .logo {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      color: var(--berenjena);
+      margin-bottom: 4px;
+    }
+    .login-box .logo-sub {
+      font-size: 0.78rem;
+      color: var(--malva);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .login-box h2 {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--gris-oscuro);
+      margin-bottom: 24px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--berenjena);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--gris-oscuro);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--berenjena); }
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--berenjena);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-login:hover { background: var(--berenjena-dark); }
+
+    /* ── LAYOUT PRINCIPAL ── */
+    #admin-panel { display: none; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--berenjena);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 32px 24px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-logo h1 {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: white;
+      margin-bottom: 2px;
+    }
+    .sidebar-logo p {
+      font-size: 0.7rem;
+      color: var(--rosa-claro);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .nav-section-title {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 0 12px;
+      margin: 16px 0 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.9rem;
+      font-weight: 400;
+      margin-bottom: 2px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      position: relative;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { background: rgba(255,255,255,0.15); color: white; font-weight: 500; }
+    .nav-item .nav-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      background: white;
+      color: var(--berenjena);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .sidebar-footer {
+      padding: 16px 12px 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+    }
+    .sidebar-user:hover { background: rgba(255,255,255,0.08); }
+    .user-avatar {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    .user-info { flex: 1; }
+    .user-name { font-size: 0.88rem; font-weight: 500; }
+    .user-role { font-size: 0.7rem; color: var(--rosa-claro); }
+
+    /* Main content */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      color: var(--gris-oscuro);
+    }
+    .page-subtitle { font-size: 0.85rem; color: var(--malva); margin-top: 2px; }
+
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(143,48,97,0.06);
+    }
+    .stat-card .stat-icon {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+    .stat-card .stat-num {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      color: var(--berenjena);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-card .stat-label {
+      font-size: 0.78rem;
+      color: var(--malva);
+    }
+
+    /* Content grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .content-grid.full { grid-template-columns: 1fr; }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(143,48,97,0.06);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--gris-oscuro);
+    }
+    .card-action {
+      font-size: 0.78rem;
+      color: var(--berenjena);
+      cursor: pointer;
+      font-weight: 500;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    /* Tabla clientas */
+    .clientas-table { width: 100%; border-collapse: collapse; }
+    .clientas-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--berenjena);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 12px 12px;
+      border-bottom: 1px solid var(--rosa-empolvado);
+    }
+    .clientas-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--rosa-empolvado);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    .clientas-table tr:last-child td { border-bottom: none; }
+    .clientas-table tr:hover td { background: var(--blanco-rosado); }
+
+    .clienta-avatar-sm {
+      width: 34px; height: 34px;
+      background: var(--rosa-empolvado);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      color: var(--berenjena);
+      flex-shrink: 0;
+    }
+    .clienta-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .clienta-nombre { font-weight: 500; color: var(--gris-oscuro); }
+    .clienta-tel { font-size: 0.75rem; color: var(--malva); }
+
+    .destino-tag {
+      background: var(--rosa-empolvado);
+      color: var(--berenjena);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-block;
+      margin: 2px;
+    }
+    .puntos-badge {
+      font-weight: 600;
+      color: var(--berenjena);
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-sm.primary { background: var(--berenjena); color: white; }
+    .btn-sm.primary:hover { background: var(--berenjena-dark); }
+    .btn-sm.outline { background: transparent; color: var(--berenjena); border: 1.5px solid var(--berenjena); }
+    .btn-sm.outline:hover { background: var(--rosa-empolvado); }
+    .btn-sm.ghost { background: var(--blanco-rosado); color: var(--gris-oscuro); }
+    .btn-actions { display: flex; gap: 6px; }
+
+    .btn-main {
+      padding: 12px 24px;
+      background: var(--berenjena);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-main:hover { background: var(--berenjena-dark); }
+
+    /* Cumpleaños */
+    .cumple-list { display: flex; flex-direction: column; gap: 10px; }
+    .cumple-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--blanco-rosado);
+      border-radius: 12px;
+    }
+    .cumple-fecha {
+      background: var(--berenjena);
+      color: white;
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      min-width: 44px;
+    }
+    .cumple-dia { font-size: 1.1rem; font-weight: 700; line-height: 1; }
+    .cumple-mes { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+    .cumple-info { flex: 1; }
+    .cumple-nombre { font-size: 0.88rem; font-weight: 500; }
+    .cumple-tel { font-size: 0.75rem; color: var(--malva); }
+
+    /* Mensajes recientes */
+    .mensaje-item {
+      padding: 14px;
+      background: var(--blanco-rosado);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .mensaje-item:hover { background: var(--rosa-empolvado); }
+    .mensaje-item.unread { border-left: 3px solid var(--berenjena); }
+    .mensaje-from { font-size: 0.78rem; font-weight: 600; color: var(--berenjena); margin-bottom: 3px; }
+    .mensaje-texto { font-size: 0.85rem; color: var(--gris-oscuro); line-height: 1.4; }
+    .mensaje-hora { font-size: 0.7rem; color: var(--malva); margin-top: 4px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74,63,70,0.5);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(143,48,97,0.2);
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .modal-title { font-family: var(--font-serif); font-size: 1.3rem; color: var(--gris-oscuro); }
+    .modal-close {
+      width: 32px; height: 32px;
+      background: var(--blanco-rosado);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--malva);
+    }
+    .modal-close:hover { background: var(--rosa-empolvado); }
+
+    .form-group-modal { margin-bottom: 16px; }
+    .form-group-modal label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--berenjena);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .form-group-modal input,
+    .form-group-modal select,
+    .form-group-modal textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--gris-oscuro);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group-modal input:focus,
+    .form-group-modal select:focus,
+    .form-group-modal textarea:focus { border-color: var(--berenjena); }
+    .form-group-modal textarea { resize: vertical; min-height: 100px; }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    /* Visita registrar */
+    .visita-tipo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .tipo-opt {
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tipo-opt.selected { border-color: var(--berenjena); background: var(--rosa-empolvado); }
+    .tipo-opt .tipo-icon { font-size: 1.3rem; margin-bottom: 4px; }
+    .tipo-opt .tipo-label { font-size: 0.8rem; font-weight: 500; color: var(--gris-oscuro); }
+    .tipo-opt.selected .tipo-label { color: var(--berenjena); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--blanco-rosado);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      color: var(--malva);
+      transition: all 0.15s;
+    }
+    .tab-btn.active { background: white; color: var(--berenjena); box-shadow: 0 1px 4px rgba(143,48,97,0.1); }
+
+    /* Búsqueda */
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .search-input {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--gris-oscuro);
+      outline: none;
+      background: white;
+    }
+    .search-input:focus { border-color: var(--berenjena); }
+
+    /* Chat admin */
+    .chat-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .chat-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: 1.5px solid transparent;
+    }
+    .chat-list-item:hover { background: var(--blanco-rosado); }
+    .chat-list-item.active { border-color: var(--berenjena); background: var(--rosa-empolvado); }
+    .chat-list-item.unread .chat-item-name { font-weight: 600; }
+    .chat-unread-dot {
+      width: 8px; height: 8px;
+      background: var(--berenjena);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .chat-item-info { flex: 1; min-width: 0; }
+    .chat-item-name { font-size: 0.88rem; color: var(--gris-oscuro); }
+    .chat-item-preview { font-size: 0.75rem; color: var(--malva); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-item-time { font-size: 0.7rem; color: var(--malva-medio); flex-shrink: 0; }
+
+    .admin-chat-area {
+      background: white;
+      border-radius: 16px;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--rosa-empolvado);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--blanco-rosado);
+    }
+    .admin-bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+    .admin-bubble.from-client {
+      background: white;
+      color: var(--gris-oscuro);
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+      box-shadow: 0 1px 4px rgba(143,48,97,0.08);
+    }
+    .admin-bubble.from-admin {
+      background: var(--berenjena);
+      color: white;
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+    .admin-bubble .btime { font-size: 0.68rem; opacity: 0.6; margin-top: 3px; text-align: right; }
+    .admin-chat-input {
+      padding: 12px 16px;
+      border-top: 1px solid var(--rosa-empolvado);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: white;
+    }
+    .admin-chat-input textarea {
+      flex: 1;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      resize: none;
+      outline: none;
+      max-height: 80px;
+    }
+    .admin-chat-input textarea:focus { border-color: var(--berenjena); }
+    .send-btn {
+      width: 40px; height: 40px;
+      background: var(--berenjena);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .send-btn:hover { background: var(--berenjena-dark); }
+    .send-btn svg { fill: white; }
+
+    /* Notificación masa */
+    .destinatario-opts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .dest-chip {
+      padding: 6px 14px;
+      border: 1.5px solid var(--malva-medio);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--gris-oscuro);
+    }
+    .dest-chip.selected { border-color: var(--berenjena); background: var(--rosa-empolvado); color: var(--berenjena); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--gris-oscuro);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #2d6a4f; }
+    .toast.error { background: #c0392b; }
+
+    /* Ficha clienta detalle */
+    .ficha-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .ficha-item { background: var(--blanco-rosado); border-radius: 10px; padding: 12px 14px; }
+    .ficha-label { font-size: 0.7rem; color: var(--berenjena); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; font-weight: 600; }
+    .ficha-value { font-size: 0.88rem; color: var(--gris-oscuro); font-weight: 500; }
+
+    /* Página activa */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Responsive básico */
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; }
+      .sidebar-logo, .nav-section-title, .nav-item span:not(.nav-icon), .user-info { display: none; }
+      .main-content { margin-left: 60px; padding: 20px; }
+    }
+
+    .empty-admin {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--malva);
+    }
+    .empty-admin .ei { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-admin p { font-size: 0.88rem; }
+
+    .visitas-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--rosa-empolvado);
+      color: var(--berenjena);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-admin">
+  <div class="login-box">
+    <div class="logo">Star Wappas</div>
+    <div class="logo-sub">Panel de administración</div>
+    <h2>Accede a tu panel</h2>
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" id="admin-user" placeholder="starwappas" value="starwappas">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginAdmin()">
+    </div>
+    <button class="btn-login" onclick="loginAdmin()">Entrar al panel</button>
+    <p style="font-size:0.75rem;color:var(--malva);text-align:center;margin-top:16px">
+      Star Wappas · El Vendrell · Tarragona
+    </p>
+  </div>
+</div>
+
+<!-- ── PANEL ── -->
+<div id="admin-panel">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Star Wappas</h1>
+      <p>Panel de gestión</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <button class="nav-item active" onclick="goToPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Resumen</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('clientas')" id="nav-clientas">
+        <span class="nav-icon">👥</span>
+        <span>Clientas</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('mensajes')" id="nav-mensajes">
+        <span class="nav-icon">💬</span>
+        <span>Mensajes</span>
+        <span class="nav-badge" id="badge-nav" style="display:none">!</span>
+      </button>
+
+      <div class="nav-section-title">Gestión</div>
+      <button class="nav-item" onclick="goToPage('visitas')" id="nav-visitas">
+        <span class="nav-icon">📋</span>
+        <span>Registrar visita</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('comunicados')" id="nav-comunicados">
+        <span class="nav-icon">📣</span>
+        <span>Comunicados</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('cumpleanos')" id="nav-cumpleanos">
+        <span class="nav-icon">🎂</span>
+        <span>Cumpleaños</span>
+      </button>
+      <button class="nav-item" onclick="goToPage('embajadoras')" id="nav-embajadoras">
+        <span class="nav-icon">⭐</span>
+        <span>Embajadoras</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="cerrarSesionAdmin()">
+        <div class="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name">Antonia</div>
+          <div class="user-role">Administradora</div>
+        </div>
+        <span style="color:rgba(255,255,255,0.4);font-size:0.8rem">↪</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Buen día, Antonia 👋</div>
+          <div class="page-subtitle" id="fecha-hoy"></div>
+        </div>
+        <button class="btn-main" onclick="openModal('modal-visita')">
+          + Registrar visita
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-num" id="stat-clientas">0</div>
+          <div class="stat-label">Clientas registradas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-num" id="stat-visitas">0</div>
+          <div class="stat-label">Visitas registradas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-num" id="stat-mensajes">0</div>
+          <div class="stat-label">Mensajes sin leer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎂</div>
+          <div class="stat-num" id="stat-cumples">0</div>
+          <div class="stat-label">Cumpleaños este mes</div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Mensajes recientes</div>
+              <button class="card-action" onclick="goToPage('mensajes')">Ver todos</button>
+            </div>
+            <div id="dashboard-mensajes">
+              <div class="empty-admin"><div class="ei">💬</div><p>No hay mensajes aún.</p></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Cumpleaños próximos</div>
+              <button class="card-action" onclick="goToPage('cumpleanos')">Ver todos</button>
+            </div>
+            <div id="dashboard-cumples">
+              <div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños próximos.</p></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Últimas clientas</div>
+              <button class="card-action" onclick="goToPage('clientas')">Ver todas</button>
+            </div>
+            <div id="dashboard-clientas"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTAS -->
+    <div id="page-clientas" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Clientas</div>
+          <div class="page-subtitle" id="clientas-count-label">0 clientas registradas</div>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="Buscar por nombre o teléfono..." oninput="filtrarClientas(this.value)" id="search-clientas">
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="clientas-table">
+          <thead>
+            <tr>
+              <th>Clienta</th>
+              <th>Destinos</th>
+              <th>Puntos</th>
+              <th>Visitas</th>
+              <th>Registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="clientas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MENSAJES -->
+    <div id="page-mensajes" class="page">
+      <div class="page-header">
+        <div class="page-title">Mensajes</div>
+      </div>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;height:560px">
+        <div>
+          <div id="chat-list-admin" class="chat-list"></div>
+        </div>
+        <div class="admin-chat-area" id="admin-chat-area">
+          <div class="empty-admin" style="margin:auto">
+            <div class="ei">💬</div>
+            <p>Selecciona una clienta para ver su conversación.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTRAR VISITA -->
+    <div id="page-visitas" class="page">
+      <div class="page-header">
+        <div class="page-title">Registrar visita</div>
+      </div>
+      <div class="card" style="max-width:560px">
+        <div class="form-group-modal">
+          <label>Clienta</label>
+          <select id="visita-clienta" onchange="updatePuntosPreview()">
+            <option value="">Selecciona una clienta...</option>
+          </select>
+        </div>
+        <div class="form-group-modal">
+          <label>Tratamiento realizado</label>
+          <input type="text" id="visita-tratamiento" placeholder="Ej: Endospheres Therapy" oninput="updatePuntosPreview()">
+        </div>
+        <div class="form-group-modal">
+          <label>Fecha</label>
+          <input type="date" id="visita-fecha">
+        </div>
+        <div class="form-group-modal">
+          <label>Tipo de visita</label>
+          <div class="visita-tipo">
+            <div class="tipo-opt selected" onclick="selectTipo(this,'normal')" id="tipo-normal">
+              <div class="tipo-icon">💳</div>
+              <div class="tipo-label">Precio normal<br><small style="color:var(--malva)">Acumula puntos</small></div>
+            </div>
+            <div class="tipo-opt" onclick="selectTipo(this,'bono')" id="tipo-bono">
+              <div class="tipo-icon">🎫</div>
+              <div class="tipo-label">Bono<br><small style="color:var(--malva)">No acumula puntos</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group-modal" id="importe-group">
+          <label>Importe (€)</label>
+          <input type="number" id="visita-importe" placeholder="47" oninput="updatePuntosPreview()">
+        </div>
+        <div id="puntos-preview" style="background:var(--rosa-empolvado);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:none">
+          <span style="font-size:0.82rem;color:var(--berenjena)">
+            ✨ Se sumarán <strong id="puntos-a-sumar">0</strong> puntos a esta clienta.
+          </span>
+        </div>
+        <div class="form-group-modal">
+          <label>Notas (opcional)</label>
+          <textarea id="visita-notas" placeholder="Observaciones sobre la sesión..."></textarea>
+        </div>
+        <button class="btn-main" onclick="registrarVisita()" style="width:100%;justify-content:center">
+          Registrar visita
+        </button>
+      </div>
+    </div>
+
+    <!-- COMUNICADOS -->
+    <div id="page-comunicados" class="page">
+      <div class="page-header">
+        <div class="page-title">Enviar comunicado</div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="form-group-modal">
+          <label>Destinatarias</label>
+          <div class="destinatario-opts" id="dest-opts">
+            <div class="dest-chip selected" onclick="toggleDest(this,'todas')">⭐ Todas las clientas</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Facial')">⭐ Facial</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Corporal')">⭐ Corporal</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Depilación')">⭐ Depilación</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Masajes')">⭐ Masajes</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Otros tratamientos')">⭐ Otros tratamientos</div>
+            <div class="dest-chip" onclick="toggleDest(this,'Destinos')">⭐ Destinos</div>
+          </div>
+        </div>
+        <div class="form-group-modal">
+          <label>Asunto / Título</label>
+          <input type="text" id="comun-titulo" placeholder="Ej: Novedad en Star Wappas">
+        </div>
+        <div class="form-group-modal">
+          <label>Mensaje</label>
+          <textarea id="comun-mensaje" placeholder="Escribe aquí tu mensaje para las clientas..." style="min-height:140px"></textarea>
+        </div>
+        <div id="comun-preview" style="background:var(--blanco-rosado);border-radius:12px;padding:16px;margin-bottom:16px;display:none">
+          <div style="font-size:0.75rem;color:var(--berenjena);font-weight:600;margin-bottom:6px">VISTA PREVIA — así lo verán tus clientas:</div>
+          <div style="background:var(--rosa-empolvado);border-radius:10px;padding:12px;font-size:0.85rem;line-height:1.5;color:var(--gris-oscuro)" id="comun-preview-text"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-main" style="background:var(--blanco-rosado);color:var(--berenjena);border:1.5px solid var(--berenjena)" onclick="previewComunicado()">
+            👁 Vista previa
+          </button>
+          <button class="btn-main" onclick="enviarComunicado()" style="flex:1;justify-content:center">
+            📣 Enviar comunicado
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUMPLEAÑOS -->
+    <div id="page-cumpleanos" class="page">
+      <div class="page-header">
+        <div class="page-title">Cumpleaños</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filtrarCumples('mes',this)">Este mes</button>
+        <button class="tab-btn" onclick="filtrarCumples('proximo',this)">Próximo mes</button>
+        <button class="tab-btn" onclick="filtrarCumples('todos',this)">Todos</button>
+      </div>
+      <div class="cumple-list" id="cumple-list">
+        <div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños en este período.</p></div>
+      </div>
+    </div>
+
+    <!-- EMBAJADORAS -->
+    <div id="page-embajadoras" class="page">
+      <div class="page-header">
+        <div class="page-title">Embajadoras</div>
+        <button class="btn-main" onclick="openModal('modal-embajadora')">+ Añadir embajadora</button>
+      </div>
+      <div class="card">
+        <div id="embajadoras-list">
+          <div class="empty-admin"><div class="ei">⭐</div><p>Aún no tienes embajadoras registradas.<br>Añade las clientas que te traen clientas nuevas.</p></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MODALES ── -->
+
+<!-- Modal visita -->
+<div class="modal-overlay" id="modal-visita">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Registrar visita</div>
+      <button class="modal-close" onclick="closeModal('modal-visita')">✕</button>
+    </div>
+    <div class="form-group-modal">
+      <label>Clienta</label>
+      <select id="modal-visita-clienta" onchange="modalUpdatePuntos()">
+        <option value="">Selecciona una clienta...</option>
+      </select>
+    </div>
+    <div class="form-group-modal">
+      <label>Tratamiento</label>
+      <input type="text" id="modal-visita-tratamiento" placeholder="Ej: Endospheres Therapy" oninput="modalUpdatePuntos()">
+    </div>
+    <div class="form-group-modal">
+      <label>Tipo de visita</label>
+      <div class="visita-tipo">
+        <div class="tipo-opt selected" onclick="selectTipoModal(this,'normal')" id="modal-tipo-normal">
+          <div class="tipo-icon">💳</div>
+          <div class="tipo-label">Normal — acumula puntos</div>
+        </div>
+        <div class="tipo-opt" onclick="selectTipoModal(this,'bono')" id="modal-tipo-bono">
+          <div class="tipo-icon">🎫</div>
+          <div class="tipo-label">Bono — sin puntos</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group-modal" id="modal-importe-g">
+      <label>Importe (€)</label>
+      <input type="number" id="modal-visita-importe" placeholder="47" oninput="modalUpdatePuntos()">
+    </div>
+    <div id="modal-puntos-preview" style="background:var(--rosa-empolvado);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none;font-size:0.82rem;color:var(--berenjena)">
+      ✨ Se sumarán <strong id="modal-puntos-num">0</strong> puntos.
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-visita')">Cancelar</button>
+      <button class="btn-sm primary" onclick="registrarVisitaModal()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ficha clienta -->
+<div class="modal-overlay" id="modal-ficha">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="ficha-title">Ficha clienta</div>
+      <button class="modal-close" onclick="closeModal('modal-ficha')">✕</button>
+    </div>
+    <div id="ficha-content"></div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-ficha')">Cerrar</button>
+      <button class="btn-sm primary" onclick="abrirMensajeDesdeModal()">Enviar mensaje</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal mensaje individual -->
+<div class="modal-overlay" id="modal-mensaje">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Mensaje a clienta</div>
+      <button class="modal-close" onclick="closeModal('modal-mensaje')">✕</button>
+    </div>
+    <div class="form-group-modal">
+      <label>Para</label>
+      <select id="msg-destinataria">
+        <option value="">Selecciona clienta...</option>
+      </select>
+    </div>
+    <div class="form-group-modal">
+      <label>Mensaje</label>
+      <textarea id="msg-texto" placeholder="Escribe tu mensaje..." style="min-height:120px"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-mensaje')">Cancelar</button>
+      <button class="btn-sm primary" onclick="enviarMensajeIndividual()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal embajadora -->
+<div class="modal-overlay" id="modal-embajadora">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Añadir embajadora</div>
+      <button class="modal-close" onclick="closeModal('modal-embajadora')">✕</button>
+    </div>
+    <div class="form-group-modal">
+      <label>Clienta embajadora</label>
+      <select id="emb-clienta">
+        <option value="">Selecciona clienta...</option>
+      </select>
+    </div>
+    <div class="form-group-modal">
+      <label>Clienta que ha traído</label>
+      <input type="text" id="emb-nueva" placeholder="Nombre de la clienta nueva">
+    </div>
+    <div class="form-group-modal">
+      <label>Regalo / Detalle</label>
+      <input type="text" id="emb-regalo" placeholder="Ej: Descuento 10€ en próxima visita">
+    </div>
+    <div class="form-group-modal">
+      <label>Notas</label>
+      <textarea id="emb-notas" placeholder="Notas adicionales..." style="min-height:80px"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('modal-embajadora')">Cancelar</button>
+      <button class="btn-sm primary" onclick="guardarEmbajadora()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-admin"></div>
+
+<script>
+// ── FIREBASE ──
+firebase.initializeApp({
+  apiKey: "AIzaSyDoTfBslMgqaz_viTGxOw_jDr_Vqldx_3k",
+  authDomain: "starwappas-dfe83.firebaseapp.com",
+  projectId: "starwappas-dfe83",
+  storageBucket: "starwappas-dfe83.firebasestorage.app",
+  messagingSenderId: "64427469251",
+  appId: "1:64427469251:web:1be1792c6690ae4eb8f576"
+});
+const db = firebase.firestore();
+
+// ── ESTADO ──
+let adminLogged = localStorage.getItem('sw_admin_logged') === 'true';
+let clientasList = [];
+let clientaSeleccionadaChat = null;
+let chatListener = null;
+let chatMensajesAdmin = [];
+let fichaClientaTel = null;
+let selectedDest = ['todas'];
+let tipoV = 'normal', tipoVM = 'normal';
+let unsubscribeClientas = null;
+
+// ── CONSEJOS POST-TRATAMIENTO ──
+// Añade aquí el texto exacto de cada consejo. La clave es el nombre del tratamiento en minúsculas.
+const CONSEJOS = {
+  'biomicroneedling sqt': `⭐ Consejos post Biomicroneedling SQT\n\nDurante las próximas 24-48 h tu piel puede estar algo enrojecida y sensible — es la respuesta natural del proceso de regeneración.\n\n• No uses maquillaje las primeras 24 h\n• Evita el sol directo y usa protección solar alta\n• Hidrata bien con el sérum o crema que te hemos indicado\n• No hagas actividad física intensa las primeras 24 h\n• Evita agua muy caliente en la cara los primeros 2 días\n\nSi tienes cualquier duda, escríbenos aquí mismo. 💜`,
+  'elixir vital': `⭐ Consejos post Exosomas (Elixir Vital)\n\nLos exosomas siguen trabajando en tu piel durante las horas siguientes — respeta estos cuidados para maximizar el resultado:\n\n• No te laves la cara las primeras 6 h\n• Evita el sol y usa protección solar alta\n• No apliques maquillaje ni otros cosméticos el primer día\n• Hidrata con el producto que te hemos recomendado\n• Evita ambientes muy calurosos (sauna, sol intenso) 48 h\n\nEs normal notar la piel algo tirante al principio — es señal de que está regenerándose. 💜`,
+  'contour lift': `⭐ Consejos post Radiofrecuencia Facial (Contour Lift)\n\nTu piel puede estar ligeramente enrojecida y caliente las primeras horas — totalmente normal.\n\n• Hidrata bien la piel con tu crema habitual\n• Protección solar alta durante los días siguientes\n• Evita el sol directo, sauna y actividad física intensa 24 h\n• Los resultados mejoran progresivamente durante las 2-4 semanas siguientes\n\n¡El efecto tensor aumenta con las sesiones! 💜`,
+  'radiofrecuencia facial': `⭐ Consejos post Radiofrecuencia Facial (Contour Lift)\n\nTu piel puede estar ligeramente enrojecida y caliente las primeras horas — totalmente normal.\n\n• Hidrata bien la piel con tu crema habitual\n• Protección solar alta durante los días siguientes\n• Evita el sol directo, sauna y actividad física intensa 24 h\n• Los resultados mejoran progresivamente durante las 2-4 semanas siguientes\n\n¡El efecto tensor aumenta con las sesiones! 💜`,
+  'mesoterapia virtual': `⭐ Consejos post Mesoterapia Virtual\n\nSin agujas, sin tiempo de recuperación — pero cuida tu piel para potenciar el resultado:\n\n• Evita el sol directo las primeras 24 h\n• No apliques productos irritantes ni ácidos el día del tratamiento\n• Usa el sérum o crema hidratante recomendado\n• Protección solar alta los días siguientes\n\nPuedes notar la piel más luminosa ya desde el primer día. 💜`,
+  'destellos': `⭐ Consejos post IPL / Destellos\n\nLa piel puede estar algo enrojecida y sensible — los efectos máximos se ven en 7-14 días.\n\n• Evita el sol ABSOLUTAMENTE durante 2 semanas — usa SPF 50 siempre\n• No apliques maquillaje las primeras 24 h\n• Las manchas pueden oscurecerse antes de aclararse — es el proceso normal\n• Hidrata bien la piel con productos suaves\n• No hagas actividad física intensa ni sauna 48 h\n\nEl resultado final se ve a las 2-4 semanas. 💜`,
+  'ipl': `⭐ Consejos post IPL / Destellos\n\nLa piel puede estar algo enrojecida y sensible — los efectos máximos se ven en 7-14 días.\n\n• Evita el sol ABSOLUTAMENTE durante 2 semanas — usa SPF 50 siempre\n• No apliques maquillaje las primeras 24 h\n• Las manchas pueden oscurecerse antes de aclararse — es el proceso normal\n• Hidrata bien la piel con productos suaves\n• No hagas actividad física intensa ni sauna 48 h\n\nEl resultado final se ve a las 2-4 semanas. 💜`,
+  'dermapen': `⭐ Consejos post Dermapen (Protocolo Renew)\n\nTu piel estará enrojecida y sensible 24-48 h — es la respuesta normal al proceso de microperforación.\n\n• No te toques la cara con las manos\n• No uses maquillaje hasta que el enrojecimiento remita\n• Usa solo el sérum o crema que te hemos indicado\n• Protección solar SPF 50 obligatoria\n• Evita sol, sauna, piscina y ejercicio intenso 48 h\n• No uses activos (ácidos, retinol) hasta que la piel se recupere\n\nLos resultados mejoran progresivamente en las semanas siguientes. 💜`,
+  'protocolo renew': `⭐ Consejos post Dermapen (Protocolo Renew)\n\nTu piel estará enrojecida y sensible 24-48 h — es la respuesta normal al proceso de microperforación.\n\n• No te toques la cara con las manos\n• No uses maquillaje hasta que el enrojecimiento remita\n• Usa solo el sérum o crema que te hemos indicado\n• Protección solar SPF 50 obligatoria\n• Evita sol, sauna, piscina y ejercicio intenso 48 h\n• No uses activos (ácidos, retinol) hasta que la piel se recupere\n\nLos resultados mejoran progresivamente en las semanas siguientes. 💜`,
+  'ritual lumiere': `⭐ Consejos post Fotobiodinámica LED (Ritual Lumière)\n\nTratamiento sin invasión — tu piel puede brillar ya desde la misma sesión.\n\n• Hidrata bien la piel después de la sesión\n• Aplica protección solar si sales al exterior\n• Puedes seguir con tu rutina habitual desde el primer día\n• Para maximizar el resultado, evita el sol directo durante las siguientes 24 h\n\n¡Disfruta de tu piel luminosa! 💜`,
+  'led': `⭐ Consejos post Fotobiodinámica LED (Ritual Lumière)\n\nTratamiento sin invasión — tu piel puede brillar ya desde la misma sesión.\n\n• Hidrata bien la piel después de la sesión\n• Aplica protección solar si sales al exterior\n• Puedes seguir con tu rutina habitual desde el primer día\n• Para maximizar el resultado, evita el sol directo durante las siguientes 24 h\n\n¡Disfruta de tu piel luminosa! 💜`,
+  'coolifting': `⭐ Consejos post Coolifting\n\nResultado inmediato — tu piel estará más tersa y luminosa ya desde la sesión.\n\n• Puedes aplicar maquillaje desde el mismo día\n• Hidrata bien la piel\n• Protección solar alta si vas a exponerte al sol\n• El efecto tensor se mantiene y mejora con el tiempo\n\nPerfecto para eventos: el resultado es inmediato. 💜`,
+  'codigo claro': `⭐ Consejos post Ácidos (Código Claro)\n\nEs normal notar la piel tirante o con algo de descamación en los días siguientes — es el proceso de renovación.\n\n• No apliques maquillaje las primeras 24 h\n• Evita el sol directamente — usa SPF 50 obligatoriamente\n• Hidrata mucho la piel con crema suave\n• No uses otros ácidos o retinol mientras la piel esté sensible\n• No te quites la piel que pueda descamarse — déjala caer sola\n\nEl resultado: piel más uniforme y luminosa. 💜`,
+  'acidos': `⭐ Consejos post Ácidos (Código Claro)\n\nEs normal notar la piel tirante o con algo de descamación en los días siguientes — es el proceso de renovación.\n\n• No apliques maquillaje las primeras 24 h\n• Evita el sol directamente — usa SPF 50 obligatoriamente\n• Hidrata mucho la piel con crema suave\n• No uses otros ácidos o retinol mientras la piel esté sensible\n• No te quites la piel que pueda descamarse — déjala caer sola\n\nEl resultado: piel más uniforme y luminosa. 💜`,
+  'base perfecta': `⭐ Consejos post Limpieza Facial (Base Perfecta)\n\nTu piel está limpia y receptiva — aprovecha este momento para potenciar los cuidados.\n\n• Evita el maquillaje las primeras 2-3 h\n• Hidrata bien con tu crema habitual\n• Los poros pueden estar algo dilatados — esto es normal y se normaliza\n• Protección solar si vas a exponerte al sol\n• Evita tocarte la cara con las manos\n\n¡Tu piel está lista para absorber mejor todos los productos! 💜`,
+  'limpieza facial': `⭐ Consejos post Limpieza Facial (Base Perfecta)\n\nTu piel está limpia y receptiva — aprovecha este momento para potenciar los cuidados.\n\n• Evita el maquillaje las primeras 2-3 h\n• Hidrata bien con tu crema habitual\n• Los poros pueden estar algo dilatados — esto es normal y se normaliza\n• Protección solar si vas a exponerte al sol\n• Evita tocarte la cara con las manos\n\n¡Tu piel está lista para absorber mejor todos los productos! 💜`,
+  'endospheres': `⭐ Consejos post Endospheres Therapy\n\nPuedes notar sensación de calor o ligera sensibilidad en la zona tratada — es normal.\n\n• Bebe mucha agua para ayudar al drenaje (mínimo 2 litros)\n• Evita el alcohol las primeras 24 h\n• Puedes notar algo de hematoma en zonas más sensibles — desaparece solo\n• Sigue con tu actividad normal — el movimiento ayuda al drenaje\n• Los resultados son acumulativos — ¡constancia es clave!\n\nRecuerda: el cuerpo sigue trabajando horas después de la sesión. 💜`,
+  'onda viva': `⭐ Consejos post Ondas de Choque (Onda Viva)\n\nEs normal notar algo de sensibilidad en la zona tratada durante 24-48 h.\n\n• Bebe mucha agua — al menos 2 litros — para favorecer la eliminación\n• Puedes retomar tu actividad normal, pero evita impactos en la zona tratada\n• Aplica frío si notas mucha sensibilidad\n• Evita el calor intenso (sauna, baños muy calientes) 24 h\n• Los resultados mejoran progresivamente con las sesiones\n\nEl cuerpo sigue procesando el tratamiento las horas siguientes. 💜`,
+  'ondas de choque': `⭐ Consejos post Ondas de Choque (Onda Viva)\n\nEs normal notar algo de sensibilidad en la zona tratada durante 24-48 h.\n\n• Bebe mucha agua — al menos 2 litros — para favorecer la eliminación\n• Puedes retomar tu actividad normal, pero evita impactos en la zona tratada\n• Aplica frío si notas mucha sensibilidad\n• Evita el calor intenso (sauna, baños muy calientes) 24 h\n• Los resultados mejoran progresivamente con las sesiones\n\nEl cuerpo sigue procesando el tratamiento las horas siguientes. 💜`,
+  'laser esmeralda': `⭐ Consejos post Láser Esmeralda\n\nTratamiento no invasivo — sin tiempo de recuperación.\n\n• Bebe mucha agua para ayudar al organismo a eliminar la grasa liberada\n• Haz algo de actividad física suave (caminar) para activar el drenaje\n• Evita el alcohol y comidas muy grasas las primeras 24 h\n• Los resultados mejoran con las sesiones — ¡no te saltes ninguna!\n\nTu cuerpo sigue trabajando después de cada sesión. 💜`,
+  'detox body': `⭐ Consejos post Detox Body (Lipo Láser + Andulación)\n\nTu cuerpo ha activado el proceso de eliminación — ayúdale:\n\n• Bebe al menos 2 litros de agua\n• Haz actividad física suave para activar la circulación\n• Evita el alcohol y alimentos muy procesados 24-48 h\n• Los resultados son acumulativos — la constancia marca la diferencia\n\n¡Tu cuerpo sigue trabajando horas después de la sesión! 💜`,
+  'vibra glow': `⭐ Consejos post Vibra & Glow (Manta LED)\n\nTratamiento relajante y regenerador — sin tiempo de recuperación.\n\n• Hidrata bien la piel después de la sesión\n• Bebe agua para favorecer la eliminación\n• Puedes seguir con tu día normal\n• El calor generado continúa activo horas después\n\n¡Disfruta de la sensación de bienestar que dura todo el día! 💜`,
+  'uplift body': `⭐ Consejos post Radiofrecuencia Corporal (Uplift Body)\n\nEs normal notar calor y ligera sensibilidad en la zona tratada.\n\n• Hidrata bien la piel con aceite o crema corporal\n• Bebe agua para potenciar el efecto\n• Evita el sol en las zonas tratadas — usa protección\n• Los resultados se intensifican en las semanas siguientes\n• El efecto tensor es progresivo — mejora con las sesiones\n\n¡Tu piel está activando su colágeno! 💜`,
+  'radiofrecuencia corporal': `⭐ Consejos post Radiofrecuencia Corporal (Uplift Body)\n\nEs normal notar calor y ligera sensibilidad en la zona tratada.\n\n• Hidrata bien la piel con aceite o crema corporal\n• Bebe agua para potenciar el efecto\n• Evita el sol en las zonas tratadas — usa protección\n• Los resultados se intensifican en las semanas siguientes\n• El efecto tensor es progresivo — mejora con las sesiones\n\n¡Tu piel está activando su colágeno! 💜`,
+  'mesoterapia virtual corporal': `⭐ Consejos post Mesoterapia Virtual Corporal\n\nSin agujas, sin recuperación — potencia el resultado con estos cuidados:\n\n• Hidrata bien la zona tratada\n• Bebe agua para favorecer la absorción de activos\n• Evita el sol en las zonas tratadas\n• Puedes seguir con tu rutina normal\n\nTu piel sigue absorbiendo los activos durante horas. 💜`,
+  'flow': `⭐ Consejos post Presoterapia (Flow)\n\nSensación de piernas ligeras y cuerpo drenado — ¡el objetivo está cumplido!\n\n• Bebe mucha agua para potenciar la eliminación\n• Mantén las piernas en movimiento — caminar es ideal\n• Evita estar mucho tiempo de pie o sentada sin moverte\n• El efecto de las primeras horas es el momento de mayor drenaje\n\n¡Tu sistema linfático está trabajando! 💜`,
+  'presoterapia': `⭐ Consejos post Presoterapia (Flow)\n\nSensación de piernas ligeras y cuerpo drenado — ¡el objetivo está cumplido!\n\n• Bebe mucha agua para potenciar la eliminación\n• Mantén las piernas en movimiento — caminar es ideal\n• Evita estar mucho tiempo de pie o sentada sin moverte\n• El efecto de las primeras horas es el momento de mayor drenaje\n\n¡Tu sistema linfático está trabajando! 💜`,
+  'raiz cero': `⭐ Consejos post Depilación Eléctrica (Raíz Cero)\n\nLa zona puede estar algo enrojecida o sensible — es normal.\n\n• No toques ni frotes la zona tratada\n• Evita el sol directo en la zona 24-48 h — usa ropa que la cubra\n• No apliques perfumes, desodorantes ni cremas con alcohol\n• Evita el calor intenso (sauna, baño muy caliente) 24 h\n• Hidrata con una crema suave si la piel está seca\n\nCada sesión los resultados son más duraderos. 💜`,
+  'depilacion electrica': `⭐ Consejos post Depilación Eléctrica (Raíz Cero)\n\nLa zona puede estar algo enrojecida o sensible — es normal.\n\n• No toques ni frotes la zona tratada\n• Evita el sol directo en la zona 24-48 h — usa ropa que la cubra\n• No apliques perfumes, desodorantes ni cremas con alcohol\n• Evita el calor intenso (sauna, baño muy caliente) 24 h\n• Hidrata con una crema suave si la piel está seca\n\nCada sesión los resultados son más duraderos. 💜`,
+  'sin retorno': `⭐ Consejos post Depilación Láser LED (Sin Retorno)\n\nLa zona puede estar algo enrojecida — es completamente normal.\n\n• Aplica aloe vera o crema calmante en la zona\n• Evita el sol en la zona tratada MÍNIMO 2 semanas — usa ropa o SPF 50\n• No depiles entre sesiones (ni cera, ni pinzas) — solo afeitado si es imprescindible\n• Evita el calor intenso 24-48 h (sauna, baño caliente)\n• No frotes la zona con esponjas ni exfoliantes\n\nEl vello caerá en los 15 días siguientes — es señal de que funciona. 💜`,
+  'laser led': `⭐ Consejos post Depilación Láser LED (Sin Retorno)\n\nLa zona puede estar algo enrojecida — es completamente normal.\n\n• Aplica aloe vera o crema calmante en la zona\n• Evita el sol en la zona tratada MÍNIMO 2 semanas — usa ropa o SPF 50\n• No depiles entre sesiones (ni cera, ni pinzas) — solo afeitado si es imprescindible\n• Evita el calor intenso 24-48 h (sauna, baño caliente)\n• No frotes la zona con esponjas ni exfoliantes\n\nEl vello caerá en los 15 días siguientes — es señal de que funciona. 💜`,
+  'fotodepilacion': `⭐ Consejos post Fotodepilación IPL\n\nLa zona puede estar algo enrojecida — es completamente normal.\n\n• Aplica aloe vera o crema calmante en la zona\n• Evita el sol en la zona tratada MÍNIMO 2 semanas — usa SPF 50\n• No depiles entre sesiones con cera ni pinzas — solo afeitado si es imprescindible\n• Evita el calor intenso 24-48 h\n\nEl vello caerá en los 15 días siguientes. 💜`,
+  'cera': `⭐ Consejos post Depilación con Cera\n\nLa piel puede estar algo enrojecida y sensible durante las primeras horas.\n\n• Evita el sol directo en la zona las primeras 24 h\n• No apliques perfumes, desodorantes ni cremas con alcohol justo después\n• Hidrata la zona con una crema suave o aceite\n• Evita el calor intenso (sauna, baño muy caliente) las primeras horas\n\n¡Disfruta de tu piel suave! 💜`,
+  'depilacion cera': `⭐ Consejos post Depilación con Cera\n\nLa piel puede estar algo enrojecida y sensible durante las primeras horas.\n\n• Evita el sol directo en la zona las primeras 24 h\n• No apliques perfumes, desodorantes ni cremas con alcohol justo después\n• Hidrata la zona con una crema suave o aceite\n• Evita el calor intenso (sauna, baño muy caliente) las primeras horas\n\n¡Disfruta de tu piel suave! 💜`,
+  'reset': `⭐ Consejos post Masaje Relajante (Reset)\n\nTu cuerpo ha entrado en modo descanso profundo — respétalo.\n\n• Bebe agua para ayudar a eliminar las toxinas liberadas\n• Descansa si puedes — este es el momento ideal\n• Evita el alcohol y la cafeína las próximas horas\n• Es normal notar algo de somnolencia — es buena señal\n\n¡Mereces este descanso! 💜`,
+  'masaje relajante': `⭐ Consejos post Masaje Relajante (Reset)\n\nTu cuerpo ha entrado en modo descanso profundo — respétalo.\n\n• Bebe agua para ayudar a eliminar las toxinas liberadas\n• Descansa si puedes — este es el momento ideal\n• Evita el alcohol y la cafeína las próximas horas\n• Es normal notar algo de somnolencia — es buena señal\n\n¡Mereces este descanso! 💜`,
+  'equilibrium': `⭐ Consejos post Masaje Terapéutico (Equilibrium)\n\nEl masaje ha trabajado zonas de tensión — puede haber algo de sensibilidad.\n\n• Bebe agua para favorecer la eliminación de toxinas\n• Es normal notar algo de sensibilidad en las zonas tratadas 24 h\n• Aplica calor suave si hay tensión residual\n• Descansa y deja que el cuerpo procese el trabajo realizado\n\nEl cuerpo sigue liberando tensión las horas siguientes. 💜`,
+  'masaje terapeutico': `⭐ Consejos post Masaje Terapéutico (Equilibrium)\n\nEl masaje ha trabajado zonas de tensión — puede haber algo de sensibilidad.\n\n• Bebe agua para favorecer la eliminación de toxinas\n• Es normal notar algo de sensibilidad en las zonas tratadas 24 h\n• Aplica calor suave si hay tensión residual\n• Descansa y deja que el cuerpo procese el trabajo realizado\n\nEl cuerpo sigue liberando tensión las horas siguientes. 💜`,
+  'recover': `⭐ Consejos post Masaje Deportivo (Recover)\n\nTu musculatura ha recibido un trabajo específico de recuperación.\n\n• Bebe mucha agua para eliminar el ácido láctico liberado\n• Descansa las próximas horas — evita entrenar intensamente\n• Es normal notar algo de sensibilidad muscular 24-48 h\n• Aplica frío si hay inflamación o calor si hay contractura\n\nTu cuerpo está en pleno proceso de recuperación. 💜`,
+  'masaje deportivo': `⭐ Consejos post Masaje Deportivo (Recover)\n\nTu musculatura ha recibido un trabajo específico de recuperación.\n\n• Bebe mucha agua para eliminar el ácido láctico liberado\n• Descansa las próximas horas — evita entrenar intensamente\n• Es normal notar algo de sensibilidad muscular 24-48 h\n• Aplica frío si hay inflamación o calor si hay contractura\n\nTu cuerpo está en pleno proceso de recuperación. 💜`,
+  'andulacion': `⭐ Consejos post Andulación HHP\n\nTu cuerpo ha recibido una sesión profunda de vibración y calor.\n\n• Bebe agua para potenciar el efecto drenante\n• Descansa si puedes — el cuerpo sigue trabajando\n• Es normal notar calor en la zona tratada — es el efecto térmico\n• Evita el alcohol las primeras horas\n\n¡Siente cómo tu cuerpo se ha relajado! 💜`,
+  'reiki': `⭐ Consejos post Reiki (Alma)\n\nHas recibido una sesión de energía — tu cuerpo puede estar en un estado de calma profunda.\n\n• Bebe agua — ayuda a integrar la energía\n• Descansa si lo necesitas\n• Es normal sentir emociones o sueño después — es el proceso de integración\n• Conecta contigo misma y observa cómo te sientes\n\nPermítete este momento de conexión interior. 💜`,
+  'alma': `⭐ Consejos post Reiki (Alma)\n\nHas recibido una sesión de energía — tu cuerpo puede estar en un estado de calma profunda.\n\n• Bebe agua — ayuda a integrar la energía\n• Descansa si lo necesitas\n• Es normal sentir emociones o sueño después — es el proceso de integración\n• Conecta contigo misma y observa cómo te sientes\n\nPermítete este momento de conexión interior. 💜`,
+  'laser azul': `⭐ Consejos post Láser Azul Blauman\n\nLa zona puede estar algo enrojecida y sensible.\n\n• Evita el sol en la zona tratada — usa protección\n• No apliques productos irritantes\n• Hidrata suavemente la zona\n• Los resultados son progresivos con las sesiones\n\n¡Cada sesión tu piel mejora! 💜`,
+  'blauman': `⭐ Consejos post Láser Azul Blauman\n\nLa zona puede estar algo enrojecida y sensible.\n\n• Evita el sol en la zona tratada — usa protección\n• No apliques productos irritantes\n• Hidrata suavemente la zona\n• Los resultados son progresivos con las sesiones\n\n¡Cada sesión tu piel mejora! 💜`,
+  'contorno de ojos': `⭐ Consejos post Contorno de Ojos\n\nLa zona del contorno es delicada — cuídala bien:\n\n• Aplica el contorno de ojos que te hemos recomendado\n• Evita frotar los ojos\n• Duerme con la cabeza ligeramente elevada si hay algo de hinchazón\n• Protección solar en la zona\n\nLa piel del contorno es la más fina del rostro — ¡merece toda la atención! 💜`
+};
+
+function getConsejo(tratamiento) {
+  const key = (tratamiento || '').toLowerCase().trim();
+  for (const [k, v] of Object.entries(CONSEJOS)) {
+    if (key.includes(k) || k.includes(key)) return v;
+  }
+  return null;
+}
+
+// ── LOGIN ──
+if (adminLogged) showPanel();
+else document.getElementById('login-admin').style.display = 'flex';
+
+function loginAdmin() {
+  const user = document.getElementById('admin-user').value;
+  const pass = document.getElementById('admin-pass').value;
+  if (user === 'starwappas' && pass === 'starwappas2026') {
+    localStorage.setItem('sw_admin_logged', 'true');
+    adminLogged = true;
+    showPanel();
+  } else {
+    showToastAdmin('Usuario o contraseña incorrectos', 'error');
+  }
+}
+
+function showPanel() {
+  document.getElementById('login-admin').style.display = 'none';
+  document.getElementById('admin-panel').style.display = 'block';
+  renderFechaHoy();
+  startClientasListener();
+}
+
+function cerrarSesionAdmin() {
+  if (!confirm('¿Cerrar sesión?')) return;
+  if (unsubscribeClientas) unsubscribeClientas();
+  if (chatListener) { chatListener(); chatListener = null; }
+  localStorage.removeItem('sw_admin_logged');
+  location.reload();
+}
+
+// ── FIRESTORE LISTENER ──
+function startClientasListener() {
+  if (unsubscribeClientas) unsubscribeClientas();
+  unsubscribeClientas = db.collection('clientas').onSnapshot(snap => {
+    clientasList = snap.docs.map(d => ({ tel: d.id, ...d.data() }));
+    renderAll();
+    const activePage = document.querySelector('.page.active');
+    if (activePage && activePage.id === 'page-mensajes') renderMensajesPage();
+    if (activePage && activePage.id === 'page-clientas') renderClientasPage();
+  }, err => console.error('Firestore error:', err));
+}
+
+// ── NAVEGACIÓN ──
+function goToPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  if (page === 'clientas') renderClientasPage();
+  if (page === 'mensajes') renderMensajesPage();
+  if (page === 'cumpleanos') renderCumpleanos('mes');
+  if (page === 'embajadoras') renderEmbajadoras();
+  if (page === 'visitas') populateSelects();
+}
+
+// ── RENDER GENERAL ──
+function renderFechaHoy() {
+  const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const hoy = new Date();
+  document.getElementById('fecha-hoy').textContent = `${dias[hoy.getDay()]}, ${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+}
+
+function renderAll() {
+  renderStats();
+  renderDashboardMensajes();
+  renderDashboardCumples();
+  renderDashboardClientas();
+  populateSelects();
+  checkBadgeNav();
+}
+
+function renderStats() {
+  document.getElementById('stat-clientas').textContent = clientasList.length;
+  const totalVisitas = clientasList.reduce((s, c) => s + (c.visitas || 0), 0);
+  document.getElementById('stat-visitas').textContent = totalVisitas;
+  const totalNoLeidos = clientasList.reduce((s, c) => s + (c.noLeidoAdmin || 0), 0);
+  document.getElementById('stat-mensajes').textContent = totalNoLeidos;
+  const hoy = new Date();
+  const cumplesMes = clientasList.filter(c => {
+    if (!c.fecha) return false;
+    const f = new Date(c.fecha + 'T12:00:00');
+    return f.getMonth() === hoy.getMonth();
+  }).length;
+  document.getElementById('stat-cumples').textContent = cumplesMes;
+}
+
+function renderDashboardMensajes() {
+  const container = document.getElementById('dashboard-mensajes');
+  const conMensajes = clientasList.filter(c => (c.noLeidoAdmin || 0) > 0).slice(0, 3);
+  if (conMensajes.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">💬</div><p>No hay mensajes sin leer.</p></div>';
+    return;
+  }
+  container.innerHTML = conMensajes.map(c => `
+    <div class="mensaje-item unread" onclick="goToPage('mensajes')">
+      <div class="mensaje-from">${c.nombre}</div>
+      <div class="mensaje-texto">${c.noLeidoAdmin} mensaje${c.noLeidoAdmin > 1 ? 's' : ''} sin leer</div>
+      <div class="mensaje-hora">${c.tel}</div>
+    </div>`).join('');
+}
+
+function renderDashboardCumples() {
+  const hoy = new Date();
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const proximos = clientasList
+    .filter(c => c.fecha)
+    .map(c => ({ ...c, d: new Date(c.fecha + 'T12:00:00') }))
+    .filter(c => c.d.getMonth() === hoy.getMonth() || c.d.getMonth() === (hoy.getMonth()+1)%12)
+    .sort((a,b) => a.d.getDate() - b.d.getDate())
+    .slice(0, 3);
+  const container = document.getElementById('dashboard-cumples');
+  if (proximos.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños próximos.</p></div>';
+    return;
+  }
+  container.innerHTML = `<div class="cumple-list">${proximos.map(c => `
+    <div class="cumple-item">
+      <div class="cumple-fecha">
+        <div class="cumple-dia">${c.d.getDate()}</div>
+        <div class="cumple-mes">${meses[c.d.getMonth()]}</div>
+      </div>
+      <div class="cumple-info">
+        <div class="cumple-nombre">${c.nombre}</div>
+        <div class="cumple-tel">${c.tel}</div>
+      </div>
+      <button class="btn-sm outline" onclick="felicitarCumple('${c.nombre.replace(/'/g,"\\'")  }','${c.tel}')">🎉 Felicitar</button>
+    </div>`).join('')}</div>`;
+}
+
+function renderDashboardClientas() {
+  const container = document.getElementById('dashboard-clientas');
+  const ultimas = [...clientasList].reverse().slice(0, 3);
+  if (ultimas.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">👥</div><p>No hay clientas aún.</p></div>';
+    return;
+  }
+  container.innerHTML = ultimas.map(c => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rosa-empolvado)">
+      <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+      <div style="flex:1">
+        <div style="font-size:0.88rem;font-weight:500">${c.nombre}</div>
+        <div style="font-size:0.75rem;color:var(--malva)">${c.tel}</div>
+      </div>
+      <div class="puntos-badge">${c.puntos || 0} pts</div>
+    </div>`).join('');
+}
+
+// ── CLIENTAS ──
+function renderClientasPage() {
+  document.getElementById('clientas-count-label').textContent = `${clientasList.length} clientas registradas`;
+  renderTablaClientas(clientasList);
+}
+
+function renderTablaClientas(lista) {
+  const tbody = document.getElementById('clientas-tbody');
+  if (lista.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--malva)">No hay clientas registradas aún.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = lista.map(c => `<tr>
+    <td>
+      <div class="clienta-name-cell">
+        <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+        <div>
+          <div class="clienta-nombre">${c.nombre}</div>
+          <div class="clienta-tel">${c.tel}</div>
+        </div>
+      </div>
+    </td>
+    <td>${(c.destinos||[]).map(d=>`<span class="destino-tag">${d}</span>`).join('')}</td>
+    <td><span class="puntos-badge">${c.puntos || 0} pts</span></td>
+    <td><span class="visitas-count">📋 ${c.visitas || 0}</span></td>
+    <td style="color:var(--malva);font-size:0.82rem">${c.registro || '—'}</td>
+    <td>
+      <div class="btn-actions">
+        <button class="btn-sm outline" onclick="verFicha('${c.tel}')">Ver</button>
+        <button class="btn-sm ghost" onclick="prepararMensaje('${c.tel}')">Msg</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function filtrarClientas(query) {
+  const q = query.toLowerCase();
+  const filtradas = clientasList.filter(c =>
+    c.nombre.toLowerCase().includes(q) || c.tel.includes(q)
+  );
+  document.getElementById('clientas-count-label').textContent = `${filtradas.length} clientas encontradas`;
+  renderTablaClientas(filtradas);
+}
+
+function verFicha(tel) {
+  fichaClientaTel = tel;
+  const c = clientasList.find(cl => cl.tel === tel);
+  if (!c) return;
+  document.getElementById('ficha-title').textContent = c.nombre;
+  const meses = ['enero','feb','marzo','abril','mayo','junio','julio','agosto','sep','oct','nov','dic'];
+  const cumple = c.fecha ? (() => { const d = new Date(c.fecha + 'T12:00:00'); return `${d.getDate()} de ${meses[d.getMonth()]}`; })() : '—';
+  document.getElementById('ficha-content').innerHTML = `
+    <div class="ficha-grid">
+      <div class="ficha-item"><div class="ficha-label">Teléfono</div><div class="ficha-value">${c.tel}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Email</div><div class="ficha-value">${c.email||'—'}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Población</div><div class="ficha-value">${c.poblacion||'—'}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Cumpleaños</div><div class="ficha-value">${cumple}</div></div>
+      <div class="ficha-item"><div class="ficha-label">Puntos</div><div class="ficha-value" style="color:var(--berenjena);font-size:1.1rem">${c.puntos||0} pts</div></div>
+      <div class="ficha-item"><div class="ficha-label">Visitas</div><div class="ficha-value">${c.visitas||0}</div></div>
+    </div>
+    <div class="ficha-item" style="margin-bottom:12px">
+      <div class="ficha-label">Destinos</div>
+      <div style="margin-top:6px">${(c.destinos||[]).map(d=>`<span class="destino-tag">✨ ${d}</span>`).join('')}</div>
+    </div>
+    <div style="background:var(--blanco-rosado);border-radius:10px;padding:12px;margin-top:8px">
+      <div style="font-size:0.75rem;color:var(--berenjena);font-weight:600;margin-bottom:6px">BARRA DE PUNTOS</div>
+      <div style="height:6px;background:var(--rosa-empolvado);border-radius:3px;overflow:hidden">
+        <div style="height:100%;background:var(--berenjena);border-radius:3px;width:${Math.min(((c.puntos||0)/150)*100,100)}%"></div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--malva);margin-top:4px">${c.puntos||0} / 150 puntos para primer canje (7€ de descuento)</div>
+    </div>`;
+  openModal('modal-ficha');
+}
+
+function abrirMensajeDesdeModal() {
+  closeModal('modal-ficha');
+  if (fichaClientaTel) prepararMensaje(fichaClientaTel);
+}
+
+function prepararMensaje(tel) {
+  document.getElementById('msg-destinataria').value = tel;
+  openModal('modal-mensaje');
+}
+
+// ── MENSAJES / CHAT ──
+function renderMensajesPage() {
+  const lista = document.getElementById('chat-list-admin');
+  if (clientasList.length === 0) {
+    lista.innerHTML = '<div class="empty-admin"><div class="ei">💬</div><p>No hay clientas aún.</p></div>';
+    return;
+  }
+  const sorted = [...clientasList].sort((a, b) => (b.noLeidoAdmin||0) - (a.noLeidoAdmin||0));
+  lista.innerHTML = sorted.map(c => `
+    <div class="chat-list-item ${(c.noLeidoAdmin||0) > 0 ? 'unread' : ''} ${clientaSeleccionadaChat === c.tel ? 'active' : ''}"
+      onclick="abrirChat('${c.tel}')">
+      <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+      <div class="chat-item-info">
+        <div class="chat-item-name">${c.nombre}</div>
+        <div class="chat-item-preview">${(c.noLeidoAdmin||0) > 0 ? `${c.noLeidoAdmin} mensaje${c.noLeidoAdmin > 1 ? 's' : ''} sin leer` : 'Sin mensajes nuevos'}</div>
+      </div>
+      ${(c.noLeidoAdmin||0) > 0 ? '<div class="chat-unread-dot"></div>' : ''}
+    </div>`).join('');
+}
+
+function abrirChat(tel) {
+  clientaSeleccionadaChat = tel;
+  const c = clientasList.find(cl => cl.tel === tel);
+  if (!c) return;
+  if (chatListener) { chatListener(); chatListener = null; }
+  db.collection('clientas').doc(tel).update({ noLeidoAdmin: 0 }).catch(() => {});
+  renderMensajesPage();
+  document.getElementById('admin-chat-area').innerHTML = `
+    <div class="admin-chat-header">
+      <div class="clienta-avatar-sm">${c.nombre[0]}</div>
+      <div>
+        <div style="font-weight:500">${c.nombre}</div>
+        <div style="font-size:0.75rem;color:var(--malva)">${tel}</div>
+      </div>
+    </div>
+    <div class="admin-chat-messages" id="admin-msgs"></div>
+    <div class="admin-chat-input">
+      <textarea id="admin-chat-texto" placeholder="Escribe tu respuesta..." rows="1"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviarDesdeChat()}"></textarea>
+      <button class="send-btn" onclick="enviarDesdeChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>`;
+  chatListener = db.collection('chats').doc(tel).collection('mensajes')
+    .orderBy('timestamp').onSnapshot(snap => {
+      const msgs = document.getElementById('admin-msgs');
+      if (!msgs) return;
+      msgs.innerHTML = snap.docs.map(d => {
+        const m = d.data();
+        const hora = m.timestamp ? new Date(m.timestamp.toDate()).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}) : '';
+        return `<div class="admin-bubble ${m.de === 'cliente' ? 'from-client' : 'from-admin'}">
+          ${(m.texto||'').replace(/\n/g,'<br>')}
+          <div class="btime">${hora}</div>
+        </div>`;
+      }).join('');
+      msgs.scrollTop = msgs.scrollHeight;
+    });
+}
+
+async function enviarDesdeChat() {
+  const texto = document.getElementById('admin-chat-texto')?.value.trim();
+  if (!texto || !clientaSeleccionadaChat) return;
+  document.getElementById('admin-chat-texto').value = '';
+  try {
+    await db.collection('chats').doc(clientaSeleccionadaChat).collection('mensajes').add({
+      de: 'admin', nombre: 'Star Wappas · Antonia', texto,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(), leido: false
+    });
+  } catch(e) { showToastAdmin('Error al enviar el mensaje', 'error'); }
+}
+
+async function enviarMensajeIndividual() {
+  const tel = document.getElementById('msg-destinataria').value;
+  const texto = document.getElementById('msg-texto').value.trim();
+  if (!tel || !texto) { showToastAdmin('Completa todos los campos'); return; }
+  try {
+    await db.collection('chats').doc(tel).collection('mensajes').add({
+      de: 'admin', nombre: 'Star Wappas · Antonia', texto,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(), leido: false
+    });
+    document.getElementById('msg-texto').value = '';
+    closeModal('modal-mensaje');
+    showToastAdmin('Mensaje enviado ✓', 'success');
+  } catch(e) { showToastAdmin('Error al enviar', 'error'); }
+}
+
+// ── VISITAS ──
+function selectTipo(el, tipo) {
+  document.querySelectorAll('#page-visitas .tipo-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  tipoV = tipo;
+  document.getElementById('importe-group').style.display = tipo === 'normal' ? 'block' : 'none';
+  updatePuntosPreview();
+}
+
+function selectTipoModal(el, tipo) {
+  document.querySelectorAll('#modal-visita .tipo-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  tipoVM = tipo;
+  document.getElementById('modal-importe-g').style.display = tipo === 'normal' ? 'block' : 'none';
+  modalUpdatePuntos();
+}
+
+function updatePuntosPreview() {
+  const importe = parseFloat(document.getElementById('visita-importe')?.value) || 0;
+  const preview = document.getElementById('puntos-preview');
+  if (tipoV === 'normal' && importe > 0) {
+    document.getElementById('puntos-a-sumar').textContent = Math.floor(importe);
+    preview.style.display = 'block';
+  } else { preview.style.display = 'none'; }
+}
+
+function modalUpdatePuntos() {
+  const importe = parseFloat(document.getElementById('modal-visita-importe')?.value) || 0;
+  const preview = document.getElementById('modal-puntos-preview');
+  if (tipoVM === 'normal' && importe > 0) {
+    document.getElementById('modal-puntos-num').textContent = Math.floor(importe);
+    preview.style.display = 'block';
+  } else { preview.style.display = 'none'; }
+}
+
+async function registrarVisita() {
+  const tel = document.getElementById('visita-clienta').value;
+  const tratamiento = document.getElementById('visita-tratamiento').value.trim();
+  const fecha = document.getElementById('visita-fecha').value || new Date().toLocaleDateString('es-ES');
+  const importe = parseFloat(document.getElementById('visita-importe')?.value) || 0;
+  const notas = document.getElementById('visita-notas').value;
+  if (!tel || !tratamiento) { showToastAdmin('Completa los campos obligatorios'); return; }
+  const ok = await _registrarVisitaFS(tel, tratamiento, fecha, tipoV, importe, notas);
+  if (ok) {
+    document.getElementById('visita-clienta').value = '';
+    document.getElementById('visita-tratamiento').value = '';
+    document.getElementById('visita-importe').value = '';
+    document.getElementById('visita-notas').value = '';
+    document.getElementById('puntos-preview').style.display = 'none';
+  }
+}
+
+async function registrarVisitaModal() {
+  const tel = document.getElementById('modal-visita-clienta').value;
+  const tratamiento = document.getElementById('modal-visita-tratamiento').value.trim();
+  const importe = parseFloat(document.getElementById('modal-visita-importe')?.value) || 0;
+  if (!tel || !tratamiento) { showToastAdmin('Completa los campos'); return; }
+  const ok = await _registrarVisitaFS(tel, tratamiento, new Date().toLocaleDateString('es-ES'), tipoVM, importe, '');
+  if (ok) closeModal('modal-visita');
+}
+
+async function _registrarVisitaFS(tel, tratamiento, fecha, tipo, importe, notas) {
+  const puntos = tipo === 'normal' ? Math.floor(importe) : 0;
+  try {
+    const prevSnap = await db.collection('clientas').doc(tel).collection('historial')
+      .where('tratamiento', '==', tratamiento).get();
+    const esPrimera = prevSnap.empty;
+    await db.collection('clientas').doc(tel).collection('historial').add({
+      tratamiento, fecha, tipo, importe, puntos, notas,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await db.collection('clientas').doc(tel).update({
+      puntos: firebase.firestore.FieldValue.increment(puntos),
+      visitas: firebase.firestore.FieldValue.increment(1),
+      ultimaVisita: fecha
+    });
+    if (esPrimera) {
+      const consejo = getConsejo(tratamiento);
+      if (consejo) {
+        await db.collection('chats').doc(tel).collection('mensajes').add({
+          de: 'admin', nombre: 'Star Wappas · Antonia', texto: consejo,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+          leido: false, tipo: 'consejo'
+        });
+      }
+    }
+    const consejoEnviado = esPrimera && getConsejo(tratamiento);
+    showToastAdmin(`Visita registrada${puntos > 0 ? ' · +' + puntos + ' puntos' : ''}${consejoEnviado ? ' · Consejo enviado ✓' : ''}`, 'success');
+    return true;
+  } catch(e) {
+    showToastAdmin('Error al registrar la visita', 'error');
+    console.error(e);
+    return false;
+  }
+}
+
+// ── COMUNICADOS ──
+function toggleDest(el, dest) {
+  if (dest === 'todas') {
+    document.querySelectorAll('.dest-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDest = ['todas'];
+  } else {
+    document.querySelector('.dest-chip').classList.remove('selected');
+    el.classList.toggle('selected');
+    selectedDest = [...document.querySelectorAll('.dest-chip.selected')]
+      .map(c => c.textContent.trim().replace(/^[^\w\s]+/,'').trim());
+    if (selectedDest.length === 0) {
+      document.querySelector('.dest-chip').classList.add('selected');
+      selectedDest = ['todas'];
+    }
+  }
+}
+
+function previewComunicado() {
+  const titulo = document.getElementById('comun-titulo').value;
+  const mensaje = document.getElementById('comun-mensaje').value;
+  if (!titulo || !mensaje) { showToastAdmin('Completa el título y el mensaje'); return; }
+  document.getElementById('comun-preview-text').textContent = '📣 ' + titulo + '\n\n' + mensaje + '\n\n— Star Wappas';
+  document.getElementById('comun-preview').style.display = 'block';
+}
+
+async function enviarComunicado() {
+  const titulo = document.getElementById('comun-titulo').value.trim();
+  const mensaje = document.getElementById('comun-mensaje').value.trim();
+  if (!titulo || !mensaje) { showToastAdmin('Completa todos los campos'); return; }
+  const destArr = selectedDest.includes('todas') ? 'todas' : selectedDest;
+  const numDest = destArr === 'todas' ? clientasList.length :
+    clientasList.filter(c => c.destinos && c.destinos.some(d => selectedDest.includes(d))).length;
+  try {
+    await db.collection('comunicados').add({
+      titulo, mensaje, destinatarios: destArr,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      fecha: new Date().toLocaleDateString('es-ES')
+    });
+    document.getElementById('comun-titulo').value = '';
+    document.getElementById('comun-mensaje').value = '';
+    document.getElementById('comun-preview').style.display = 'none';
+    showToastAdmin('Comunicado enviado a ' + numDest + ' clientas ✓', 'success');
+  } catch(e) { showToastAdmin('Error al enviar el comunicado', 'error'); }
+}
+
+// ── CUMPLEAÑOS ──
+function filtrarCumples(periodo, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCumpleanos(periodo);
+}
+
+function renderCumpleanos(periodo) {
+  const hoy = new Date();
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  let lista = clientasList.filter(c => c.fecha).map(c => ({ ...c, d: new Date(c.fecha + 'T12:00:00') }));
+  if (periodo === 'mes') lista = lista.filter(c => c.d.getMonth() === hoy.getMonth());
+  else if (periodo === 'proximo') lista = lista.filter(c => c.d.getMonth() === (hoy.getMonth()+1)%12);
+  lista.sort((a,b) => a.d.getDate() - b.d.getDate());
+  const container = document.getElementById('cumple-list');
+  if (lista.length === 0) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">🎂</div><p>No hay cumpleaños en este período.</p></div>';
+    return;
+  }
+  container.innerHTML = lista.map(c => `
+    <div class="cumple-item">
+      <div class="cumple-fecha">
+        <div class="cumple-dia">${c.d.getDate()}</div>
+        <div class="cumple-mes">${meses[c.d.getMonth()]}</div>
+      </div>
+      <div class="cumple-info">
+        <div class="cumple-nombre">${c.nombre}</div>
+        <div class="cumple-tel">${c.tel} · ${c.poblacion||'—'}</div>
+      </div>
+      <button class="btn-sm outline" onclick="felicitarCumple('${c.nombre.replace(/'/g,"\\'")}','${c.tel}')">🎉 Felicitar</button>
+    </div>`).join('');
+}
+
+function felicitarCumple(nombre, tel) {
+  const texto = '¡Feliz cumpleaños ' + nombre.split(' ')[0] + '! 🎂 En Star Wappas te deseamos un día maravilloso. ¡Un abrazo enorme! 💜';
+  document.getElementById('msg-destinataria').value = tel;
+  document.getElementById('msg-texto').value = texto;
+  openModal('modal-mensaje');
+}
+
+// ── EMBAJADORAS ──
+async function renderEmbajadoras() {
+  const container = document.getElementById('embajadoras-list');
+  try {
+    const snap = await db.collection('embajadoras').orderBy('timestamp', 'desc').get();
+    if (snap.empty) {
+      container.innerHTML = '<div class="empty-admin"><div class="ei">⭐</div><p>Aún no tienes embajadoras registradas.<br>Añade las clientas que te traen clientas nuevas.</p></div>';
+      return;
+    }
+    container.innerHTML = snap.docs.map(d => {
+      const e = d.data();
+      return `<div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--blanco-rosado);border-radius:12px;margin-bottom:10px">
+        <div class="clienta-avatar-sm">⭐</div>
+        <div style="flex:1">
+          <div style="font-weight:500">${e.embajadora}</div>
+          <div style="font-size:0.78rem;color:var(--malva)">Ha traído a: ${e.nueva}</div>
+          ${e.regalo ? `<div style="font-size:0.75rem;color:var(--berenjena);margin-top:2px">🎁 ${e.regalo}</div>` : ''}
+        </div>
+        <div style="font-size:0.75rem;color:var(--malva-medio)">${e.fecha||''}</div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    container.innerHTML = '<div class="empty-admin"><div class="ei">⭐</div><p>Error al cargar embajadoras.</p></div>';
+  }
+}
+
+async function guardarEmbajadora() {
+  const tel = document.getElementById('emb-clienta').value;
+  const nueva = document.getElementById('emb-nueva').value.trim();
+  const regalo = document.getElementById('emb-regalo').value.trim();
+  const notas = document.getElementById('emb-notas').value.trim();
+  if (!tel || !nueva) { showToastAdmin('Completa los campos obligatorios'); return; }
+  const c = clientasList.find(cl => cl.tel === tel);
+  if (!c) return;
+  try {
+    await db.collection('embajadoras').add({
+      embajadora: c.nombre, tel: c.tel, nueva, regalo, notas,
+      fecha: new Date().toLocaleDateString('es-ES'),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    closeModal('modal-embajadora');
+    renderEmbajadoras();
+    showToastAdmin('Embajadora registrada ✓', 'success');
+  } catch(e) { showToastAdmin('Error al guardar', 'error'); }
+}
+
+// ── SELECTS ──
+function populateSelects() {
+  ['visita-clienta', 'modal-visita-clienta', 'msg-destinataria', 'emb-clienta'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val = el.value;
+    el.innerHTML = '<option value="">Selecciona una clienta...</option>';
+    clientasList.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.tel;
+      opt.textContent = c.nombre;
+      el.appendChild(opt);
+    });
+    if (clientasList.some(c => c.tel === val)) el.value = val;
+  });
+}
+
+// ── MODALES ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+// ── BADGES ──
+function checkBadgeNav() {
+  const noLeidos = clientasList.reduce((s, c) => s + (c.noLeidoAdmin || 0), 0);
+  const badge = document.getElementById('badge-nav');
+  if (noLeidos > 0) { badge.textContent = noLeidos; badge.style.display = 'inline-block'; }
+  else { badge.style.display = 'none'; }
+}
+
+// ── TOAST ──
+function showToastAdmin(msg, tipo) {
+  tipo = tipo || '';
+  const t = document.getElementById('toast-admin');
+  t.textContent = msg;
+  t.className = 'toast ' + tipo;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+</script>
+</body>
+</html>
